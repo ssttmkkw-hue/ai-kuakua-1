@@ -298,37 +298,48 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   transform:translateY(100%);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
 #sheet.open .sheet-panel,#settings.open .sheet-panel{transform:none}
 .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#settings .sheet-panel{max-height:calc(100% - 12px);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
+#settings .sheet-head{margin-bottom:6px}
+#settings .sheet-head h3{font-size:19px}
+#settings .icon-btn{width:34px;height:34px}
 .sheet-head h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;color:var(--gold)}
 .sheet-head span{flex:1;font-size:12px;color:var(--ink-dim)}
 .fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fx-grid button,.sheet-rand{padding:10px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,background .2s}
 .fx-grid button:active,.sheet-rand:active{transform:scale(.94);background:rgba(255,211,110,.18)}
 .fx-grid button small{font-size:10.5px;color:var(--ink-dim)}
-.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.roster button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 9px;border-radius:16px;background:var(--glass);border:1px solid var(--line);transition:opacity .25s,filter .25s,border-color .25s,box-shadow .25s,transform .12s}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.roster button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:14px;background:var(--glass);border:1px solid var(--line);transition:opacity .25s,filter .25s,border-color .25s,box-shadow .25s,transform .12s}
 .roster button:active{transform:scale(.94)}
-.roster .av{width:48px;height:48px;animation:none}
-.roster button span{font-size:13px;color:var(--ink)}
+.roster .av{width:40px;height:40px;animation:none}
+.roster button span{font-size:12.5px;line-height:1.3;color:var(--ink)}
 .roster button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--c1) 70%,transparent);box-shadow:0 0 20px -6px var(--c1),inset 0 0 0 1px color-mix(in srgb,var(--c1) 30%,transparent)}
 .roster button[aria-pressed="false"]{opacity:.36;filter:grayscale(1)}
 .roster button.nope{animation:nope .35s}
 @keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.set-block{padding:14px 2px 6px;border-top:1px solid var(--line)}
+.set-block{padding:10px 2px 4px;border-top:1px solid var(--line)}
 .set-block:first-of-type{border-top:0;padding-top:4px}
-.set-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-.set-row b{font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--ink)}
-.set-row output{font-family:var(--f-display);font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
-#lvRange{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+.set-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.set-row b{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--ink)}
+.set-row output{font-family:var(--f-display);font-size:16px;color:var(--gold);font-variant-numeric:tabular-nums}
+#lvRange{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
 #lvRange::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#6fb6ff,#8fd8c8 30%,#ffd36e 62%,#ff9cc4 82%,#ff5fa8)}
 #lvRange::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#6fb6ff,#8fd8c8 30%,#ffd36e 62%,#ff9cc4 82%,#ff5fa8)}
 #lvRange::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ffb03a);border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,211,110,.25),0 0 18px rgba(255,190,90,.8)}
 #lvRange::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ffb03a);border:2px solid #fff;box-shadow:0 0 18px rgba(255,190,90,.8)}
 .set-ticks{display:flex;justify-content:space-between;padding:2px 11px 0;font-size:10.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
-.set-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px}
+.set-ends{display:flex;justify-content:space-between;margin-top:2px;font-size:12px}
 .set-ends span:first-child{color:#8fd0ff}.set-ends span:last-child{color:#ff9cc4}
-.set-desc{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--glass);font-size:13px;line-height:1.7;color:var(--ink)}
-.set-desc i{display:block;font-style:normal;margin-top:6px;color:var(--ink-dim)}
-.set-input{width:100%;height:42px;border-radius:21px;padding:0 16px;font-size:16px;font-family:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);outline:none}
+.set-desc{margin:8px 0 2px;padding:8px 12px;border-radius:12px;background:var(--glass);font-size:12.5px;line-height:1.6;color:var(--ink)}
+.set-desc i{display:block;font-style:normal;margin-top:2px;color:var(--ink-dim)}
+.set-row-inline{display:flex;align-items:center;gap:12px}
+@media (max-height:600px){   /* 很矮的屏幕（如第一代 iPhone SE）再收紧一档，保证设置不用滑动 */
+  .roster{gap:6px}.roster button{padding:6px 4px 5px;gap:3px}.roster .av{width:34px;height:34px}
+  .set-ticks,.set-desc i{display:none}.set-desc{margin-top:6px;padding:6px 10px}
+  #settings .sheet-head{margin-bottom:2px}.set-block{padding-top:8px}
+}
+.set-row-inline b{font-family:var(--f-display);font-weight:400;font-size:16px;color:var(--ink);white-space:nowrap}
+.set-input{width:100%;height:40px;border-radius:20px;padding:0 16px;font-size:16px;font-family:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);outline:none}
 .set-input:focus{border-color:rgba(255,211,110,.8)}
 .sheet-rand{width:100%;margin-top:10px;font-family:var(--f-display);font-size:17px;color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
 
@@ -442,8 +453,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <p class="set-desc" id="lvDesc"></p>
     </div>
     <div class="set-block">
-      <div class="set-row"><b>群昵称</b></div>
-      <input id="nick2" class="set-input" type="text" maxlength="10" placeholder="我" autocomplete="nickname">
+      <label class="set-row-inline" for="nick2"><b>群昵称</b><input id="nick2" class="set-input" type="text" maxlength="10" placeholder="我" autocomplete="nickname"></label>
     </div>
   </div>
 </div>
@@ -1368,8 +1378,8 @@ function classify(text) {
 }
 /* ---------- 夸夸浓度 0～10（设置里滑动），默认 7。越低越冷静客观、越有建议性 ---------- */
 const TONES = [
-  { max: 2, name: '军师', desc: '冷静客观，出主意：先理解你的处境，再给 1～2 条具体可行的建议，只在值得的地方肯定你。', note: '只有真 AI 发言，特效收敛' },
-  { max: 4, name: '知心', desc: '像知心朋友：先具体地肯定你，再给一条实在的小建议。', note: '模板角色偶尔发言，特效减半' },
+  { max: 2, name: '军师', desc: '冷静客观，出主意：先理解你的处境，再给 1～2 条具体可行的建议，只在值得的地方肯定你。', note: '每轮 3～4 位发言，特效收敛' },
+  { max: 4, name: '知心', desc: '像知心朋友：先具体地肯定你，再给一条实在的小建议。', note: '特效减半' },
   { max: 6, name: '暖心', desc: '暖心为主：真诚地夸，少点夸张，顺带一句轻松的小建议。', note: '特效减半' },
   { max: 8, name: '彩虹', desc: '彩虹屁：真诚又花式地夸，夸张但不离谱。（默认）', note: '全部特效' },
   { max: 10, name: '爆夸', desc: '爆夸：无论说什么都往天上夸，越浮夸越好。', note: '全部特效' },
