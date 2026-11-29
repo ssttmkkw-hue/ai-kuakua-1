@@ -419,10 +419,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="sheet-panel" role="dialog" aria-label="设置">
     <div class="sheet-head"><h3>设置</h3><span></span><button class="icon-btn" id="setClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="set-block">
-      <div class="set-row"><b>夸夸浓度</b><output id="lvOut" for="lvRange">7 分 · 彩虹屁</output></div>
+      <div class="set-row"><b>夸夸浓度</b><output id="lvOut" for="lvRange">7 分 · 彩虹</output></div>
       <input type="range" id="lvRange" min="0" max="10" step="1" value="7" aria-label="夸夸浓度">
       <div class="set-ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
-      <div class="set-ends"><span>知心军师</span><span>彩虹屁拉满</span></div>
+      <div class="set-ends"><span>军师</span><span>爆夸</span></div>
       <p class="set-desc" id="lvDesc"></p>
     </div>
     <div class="set-block">
@@ -1203,15 +1203,15 @@ function classify(text) {
 }
 /* ---------- 夸夸浓度 0～10（设置里滑动），默认 7。越低越冷静客观、越有建议性 ---------- */
 const TONES = [
-  { max: 2, name: '知心军师', desc: '冷静客观：先理解你的处境，再给 1～2 条具体可行的建议，只在值得的地方肯定你。', note: '只有真 AI 发言，特效收敛' },
-  { max: 4, name: '暖心朋友', desc: '像靠谱的朋友：先具体地肯定你，再给一条实在的小建议。', note: '模板角色偶尔发言，特效减半' },
-  { max: 6, name: '夸夸搭子', desc: '真诚夸为主，少点夸张，顺带一句轻松的小建议。', note: '特效减半' },
-  { max: 8, name: '彩虹屁', desc: '真诚又花式地夸，夸张但不离谱。（默认）', note: '全部特效' },
-  { max: 10, name: '彩虹屁拉满', desc: '无论说什么都往天上夸，越浮夸越好。', note: '全部特效' },
+  { max: 2, name: '军师', desc: '冷静客观，出主意：先理解你的处境，再给 1～2 条具体可行的建议，只在值得的地方肯定你。', note: '只有真 AI 发言，特效收敛' },
+  { max: 4, name: '知心', desc: '像知心朋友：先具体地肯定你，再给一条实在的小建议。', note: '模板角色偶尔发言，特效减半' },
+  { max: 6, name: '暖心', desc: '暖心为主：真诚地夸，少点夸张，顺带一句轻松的小建议。', note: '特效减半' },
+  { max: 8, name: '彩虹', desc: '彩虹屁：真诚又花式地夸，夸张但不离谱。（默认）', note: '全部特效' },
+  { max: 10, name: '爆夸', desc: '爆夸：无论说什么都往天上夸，越浮夸越好。', note: '全部特效' },
 ];
 const PRAISE = { v: Math.max(0, Math.min(10, +store.get('praise', 7) || 0)) };
 const toneOf = (v = PRAISE.v) => TONES.find(t => v <= t.max);
-const statusText = () => `5 位 AI 夸夸师在线 · ${toneOf().name} ${PRAISE.v} 分`;
+const statusText = () => `5 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
 /* 浓度低时用的冷静兜底（真 AI 请求失败时） */
 const CALM = {
   sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。'],
@@ -1235,8 +1235,8 @@ function presetReply(bot, text, cat) {
   return withName(pool[i].replace('{t}', esc(t)));
 }
 /* 获取回复：api 角色先试真 AI，失败退回模板。返回可含 **高亮** 的安全文本 */
-async function getReply(bot, text, cat, context) {
-  if (API.on && bot.mode === 'api') { const r = await apiReply(bot, text, context); if (r) return r; }
+async function getReply(bot, text, cat, context, useAI = bot.mode === 'api') {
+  if (API.on && useAI) { const r = await apiReply(bot, text, context); if (r) return r; }
   await sleep(rand(400, 800));
   if (PRAISE.v <= 4) return withName(pick(CALM[cat]));
   return presetReply(bot, text, cat);
@@ -1307,9 +1307,9 @@ function addSys(html, bot, cls = '') { return record(addEl(`<div class="sys ${cl
 function addUser(text) {
   return record(addEl(`<div class="msg me"><div class="mbody"><div class="bubble">${esc(text)}</div></div><div class="av me"><span>${esc(Array.from(displayName())[0])}</span></div></div>`), { t: 'me', text });
 }
-function addTyping(bot) {
+function addTyping(bot, useAI = bot.mode === 'api') {
   const el = addEl(botHTML(bot, '<i></i><i></i><i></i>', true));
-  $('#status').textContent = API.on && bot.mode === 'api' ? `${bot.name} 正在认真组织语言…` : `${bot.name} 正在疯狂打字…`;
+  $('#status').textContent = API.on && useAI ? `${bot.name} 正在认真组织语言…` : `${bot.name} 正在疯狂打字…`;
   return el;
 }
 function reveal(el, bot, text) {
@@ -1399,14 +1399,20 @@ async function onSend(raw, mega = state.mega) {
     SCREEN.flash(); SCREEN.shake(); FX.fireworks(5, 160); SCREEN.danmaku(DANMAKU.mega, 22);
     await sleep(900);
   }
-  /* 每轮 4～5 人发言：真 AI 角色全部发言（请求立刻并行发出），模板角色抽 1～2 位先秒回 */
+  /* 每轮 4～5 人发言：默认 3 位走真 AI（请求立刻并行发出），模板角色抽 1～2 位秒回 */
   const context = state.history.filter(h => h.role === 'user').slice(-4, -1).map(h => h.text);
   const quick = shuffle(BOTS.filter(b => b.mode !== 'api'));
   const quickN = PRAISE.v <= 2 ? 0 : PRAISE.v <= 4 ? (Math.random() < .5 ? 1 : 0) : PRAISE.v <= 6 ? 1 : (Math.random() < .5 ? 1 : 2);
-  const quickSpeak = mega ? quick : quick.slice(0, quickN);
-  const slow = shuffle(BOTS.filter(b => b.mode === 'api'));
+  let quickSpeak = mega ? quick : quick.slice(0, quickN);
+  let slow = shuffle(BOTS.filter(b => b.mode === 'api'));
+  /* 偶尔客串（约 1/4 的轮次）：一位真 AI 角色改说模板话，一位模板角色改走真 AI，玩家看不出固定套路 */
+  if (Math.random() < .25) {
+    const a = pick(slow), p = quickSpeak.length ? pick(quickSpeak) : pick(quick);
+    slow = shuffle(slow.filter(b => b !== a).concat(p));
+    quickSpeak = quickSpeak.includes(p) ? quickSpeak.map(b => b === p ? a : b) : quickSpeak;
+  }
   const live = new Set();
-  for (const bot of slow) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
+  for (const bot of slow) { const w = getReply(bot, text, cat, context, true).then(r => ({ w, bot, r })); live.add(w); }
 
   let combo = 0;
   const said = [];   // 本轮发言，用于接话
@@ -1419,24 +1425,34 @@ async function onSend(raw, mega = state.mega) {
     setEnergy(state.energy + (mega ? 9 : 5));
     await sleep(rand(550, 800));
   };
-  for (const bot of quickSpeak) {
-    await sleep(rand(150, 300));
-    const el = addTyping(bot);
-    await sleep(rand(450, 750));
-    await show(el, bot, presetReply(bot, text, cat));
-  }
+  /* 模板发言不总是抢在最前面：每位随机决定排在第几条真 AI 回复之后（多数还是先说） */
+  const queue = quickSpeak.map(bot => ({ bot, after: Math.random() < .6 ? 0 : Math.random() < .7 ? 1 : 2 }));
+  let aiShown = 0;
+  const sayQuick = async () => {
+    for (const q of queue.filter(q => !q.done && q.after <= aiShown)) {
+      q.done = true;
+      await sleep(rand(150, 300));
+      const el = addTyping(q.bot, false);
+      await sleep(rand(450, 750));
+      await show(el, q.bot, presetReply(q.bot, text, cat));
+    }
+  };
+  await sayQuick();
   /* 真 AI 谁先返回谁先上屏；等待时显示一位正在输入，先回来的是别人就换成那位 */
   const waiting = new Set(slow);
   let waitEl = null;
   while (live.size) {
-    if (!waitEl) waitEl = addTyping([...waiting][0]);
+    if (!waitEl) waitEl = addTyping([...waiting][0], true);
     const { w, bot, r } = await Promise.race(live);
     live.delete(w); waiting.delete(bot);
     let el = waitEl; waitEl = null;
-    if (el.dataset.bot !== bot.id) { el.remove(); el = addTyping(bot); await sleep(420); }
+    if (el.dataset.bot !== bot.id) { el.remove(); el = addTyping(bot, true); await sleep(420); }
     else await sleep(200);
     await show(el, bot, r);
+    aiShown++;
+    await sayQuick();
   }
+  aiShown = Infinity; await sayQuick();
 
   /* 群友接话：约一半的轮次（超级模式必定）有一位接上一位的话 */
   if (said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .45))) {
