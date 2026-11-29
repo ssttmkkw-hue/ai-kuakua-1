@@ -167,11 +167,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 /* 输入区 */
 .composer{position:relative;z-index:3;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:8px 12px;
   background:linear-gradient(to top,rgba(14,5,30,.94),rgba(14,5,30,.6));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--line)}
-.chips{display:flex;gap:6px;padding-bottom:9px}
+.chips{display:flex;gap:6px;padding-bottom:9px;overflow:hidden}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:6px 5px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
+.chip{flex:0 0 auto;white-space:nowrap;font-size:12.5px;padding:6px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
 .chip:active{transform:scale(.94)}
-.chip.mega{flex:0 0 auto;padding:6px 10px;color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
+.chip.mega{padding:6px 12px;color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
 .input-row{display:flex;align-items:center;gap:8px}
 .mega-btn{position:relative;width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}
 .mega-btn svg{width:22px;height:22px;position:relative;z-index:1}
@@ -311,20 +311,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sp-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:var(--ink);font-size:16px;font-family:inherit;text-align:center}
 .sp-name input::placeholder{color:rgba(255,236,248,.45)}
 .sp-name:focus-within{border-color:rgba(255,211,110,.9);box-shadow:0 0 0 3px rgba(255,211,110,.18),0 0 26px rgba(255,211,110,.3)}
-/* 海报 */
-.poster-btn{align-self:center;display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;font-size:13.5px;font-weight:600;color:#2b1200;
-  background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite,fadeUp .5s ease both;box-shadow:0 6px 22px -8px rgba(255,180,90,.9)}
-.poster-btn svg{width:16px;height:16px}
-#posterModal{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));
-  background:rgba(6,2,14,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#posterModal .pm-img{max-width:100%;max-height:72vh;overflow:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,211,110,.3)}
-#posterModal .pm-img img{display:block;width:min(360px,86vw);height:auto}
-#posterModal p{margin:0;font-size:14px;color:var(--gold);font-family:var(--f-display);letter-spacing:.06em}
-#posterModal .pm-row{display:flex;gap:10px}
-#posterModal .pm-row a,#posterModal .pm-row button{height:42px;padding:0 22px;border-radius:21px;display:grid;place-items:center;font-size:14px;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid var(--line)}
-#posterModal .pm-row a{color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
-#posterModal .pm-wait{font-size:14px;color:var(--ink-dim)}
 @media (prefers-reduced-motion: reduce){
   .blob,.orbit,.rays,.tw,.fb,.av,.av::before,.av::after,.face *,.send::after,#enterBtn::after{animation:none!important}
   #app.shake{animation:none}
@@ -366,6 +352,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <footer class="composer">
     <div class="chips" id="chips">
       <button class="chip mega" type="button" data-mega="1" data-text="全员爆夸我！">全员爆夸我！</button>
+      <button class="chip" type="button" data-text="今天按时起床了">今天按时起床了</button>
+      <button class="chip" type="button" data-text="加班十点才下班">加班十点才下班</button>
+      <button class="chip" type="button" data-text="考试终于过了">考试终于过了</button>
     </div>
     <form class="input-row" id="form" autocomplete="off">
       <button class="mega-btn" id="megaBtn" type="button" aria-pressed="false" aria-label="超级夸夸模式">
@@ -1337,7 +1326,6 @@ async function onSend(raw, mega = state.mega) {
   SFX.init();
   state.busy = true; sendBtn.disabled = true; sendBtn.textContent = '夸夸中';
   input.value = '';
-  chat.querySelectorAll('.poster-btn').forEach(b => b.remove());
   const u = addUser(text); SFX.send();
   setTimeout(() => {
     const r = u.querySelector('.bubble').getBoundingClientRect();
@@ -1363,7 +1351,7 @@ async function onSend(raw, mega = state.mega) {
   for (const bot of slow) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
 
   let combo = 0;
-  const said = [];   // 本轮发言，用于接话和海报
+  const said = [];   // 本轮发言，用于接话
   const show = async (el, bot, reply) => {
     reveal(el, bot, reply);
     said.push({ id: bot.id, text: reply });
@@ -1420,9 +1408,8 @@ async function onSend(raw, mega = state.mega) {
   state.round++;
 
   if (state.energy >= 100) { await sleep(2300); await levelUp(); }
-  addPosterBtn({ user: text, name: displayName(), replies: said, stamp: mega ? '全员爆夸' : pick(STAMPS[cat]) });
   if (state.history.length > 40) state.history = state.history.slice(-40);
-  persist(); refreshChips();
+  persist();
   state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
 }
 
@@ -1458,157 +1445,6 @@ function chimeLine(responder, target, cat) {
   const c = CHIME[responder.id]; if (!c) return null;
   if (cat !== 'sad' && c.to && c.to[target.id] && Math.random() < .6) return c.to[target.id];
   return pick(cat === 'sad' ? c.sad : c.any).replace('{who}', target.name);
-}
-
-/* =====================================================================
- *  夸夸海报：把这一轮夸奖画成一张竖版长图，长按保存发朋友圈
- * ===================================================================== */
-const POSTER = (() => {
-  const W = 1080, PAD = 72, AV = 112, NAME_H = 46, FS = 40, LH = 62, BP = 34, GAP = 34;
-  const BW = W - PAD * 2 - AV - 28;                // 气泡宽度
-  const DISPLAY = '"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';
-  const BODY = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif';
-  const unesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
-  const NO_HEAD = '，。！？、；：）」』”…～,.!?;:)';
-
-  /* 带 **高亮** 的文字按宽度折行，返回 [[{t,hl}...], ...] */
-  function wrap(ctx, text, maxW, font) {
-    ctx.font = font; const lines = [[]]; let w = 0;
-    unesc(text).split('**').forEach((seg, i) => {
-      for (const ch of Array.from(seg)) {
-        const cw = ctx.measureText(ch).width;
-        if (w + cw > maxW && w > 0 && !NO_HEAD.includes(ch)) { lines.push([]); w = 0; }
-        const L = lines[lines.length - 1], last = L[L.length - 1];
-        if (last && last.hl === (i % 2 === 1)) last.t += ch; else L.push({ t: ch, hl: i % 2 === 1 });
-        w += cw;
-      }
-    });
-    return lines.filter(l => l.length);
-  }
-  function drawLines(ctx, lines, x, y, lh, font, color, hl) {
-    ctx.font = font; ctx.textBaseline = 'top';
-    lines.forEach((L, i) => { let cx = x; for (const r of L) { ctx.fillStyle = r.hl ? hl : color; ctx.fillText(r.t, cx, y + i * lh); cx += ctx.measureText(r.t).width; } });
-  }
-  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function load(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
-  function avatar(bot) {
-    const f = typeof FACES !== 'undefined' && FACES[bot.id];
-    const inner = f ? f() : `<text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff">${bot.glyph}</text>`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -12 80 84" width="280" height="294"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bot.c1}"/><stop offset="1" stop-color="${bot.c2}"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/>${inner}</svg>`;
-    return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-  }
-  /* 二维码：只在正式网址上生成（本地文件、预览环境里跳过） */
-  function qrcode() {
-    const ok = /^https?:$/.test(location.protocol) && window.self === window.top && !/^(localhost|127\.)/.test(location.hostname);
-    if (!ok) return Promise.resolve(null);
-    const make = () => { try { return new QRious({ value: location.origin + '/', size: 360, level: 'M', background: '#ffffff', foreground: '#1a0b33' }).canvas; } catch (e) { return null; } };
-    if (window.QRious) return Promise.resolve(make());
-    return new Promise(res => {
-      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
-      s.onload = () => res(make()); s.onerror = () => res(null); document.head.appendChild(s);
-      setTimeout(() => res(window.QRious ? make() : null), 5000);
-    });
-  }
-
-  async function render(round) {
-    try { await document.fonts.load(`80px ${DISPLAY}`, 'AI夸夸群' + round.stamp); } catch (e) {}
-    const c = document.createElement('canvas'), ctx = c.getContext('2d');
-    const userFont = `600 46px ${BODY}`, botFont = `${FS}px ${BODY}`;
-    const userLines = wrap(ctx, round.user.replace(/\*/g, '＊'), W - PAD * 2 - 96 - 30, userFont);
-    const items = round.replies.map(r => ({ ...r, bot: BOTS.find(b => b.id === r.id) })).filter(r => r.bot)
-      .map(r => ({ ...r, lines: wrap(ctx, r.text, BW - BP * 2 - FS * .6, botFont) }));
-    const [faces, qr] = await Promise.all([Promise.all(items.map(r => avatar(r.bot))), qrcode()]);
-
-    // 先算总高度
-    const HEAD = 300, userH = 70 + userLines.length * 66 + 80;
-    let y = HEAD + userH + 60;
-    const tops = items.map(r => { const top = y; y += NAME_H + r.lines.length * LH + BP * 2 + GAP; return top; });
-    const footTop = y + 20, H = footTop + 360;
-    c.width = W; c.height = H;
-
-    // 背景
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#2b0f57'); bg.addColorStop(.35, '#140728'); bg.addColorStop(.75, '#1a0838'); bg.addColorStop(1, '#3a0b3f');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    for (const [x, yy, r, col] of [[120, 160, 420, 'rgba(255,79,184,.28)'], [980, 520, 480, 'rgba(91,77,255,.26)'], [200, H - 300, 520, 'rgba(255,179,71,.18)']]) {
-      const g = ctx.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
-    for (let i = 0; i < 160; i++) { ctx.globalAlpha = Math.random() * .7 + .2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2.2 + .4, 0, 6.283); ctx.fill(); }
-    ctx.globalAlpha = 1;
-
-    // 标题
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.font = `104px ${DISPLAY}`;
-    const tg = ctx.createLinearGradient(W / 2 - 260, 0, W / 2 + 260, 0); tg.addColorStop(0, '#fff3c4'); tg.addColorStop(.45, '#ffd36e'); tg.addColorStop(1, '#ff9ad0');
-    ctx.shadowColor = 'rgba(255,180,90,.6)'; ctx.shadowBlur = 30; ctx.fillStyle = tg; ctx.fillText('AI 夸夸群', W / 2, 92); ctx.shadowBlur = 0;
-    const d = new Date();
-    ctx.font = `32px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.7)';
-    ctx.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} · 今日份夸夸`, W / 2, 222);
-    ctx.textAlign = 'left';
-
-    // 玩家这句话
-    const uy = HEAD;
-    const ug = ctx.createLinearGradient(PAD, uy, W - PAD, uy + userH); ug.addColorStop(0, '#fff3b8'); ug.addColorStop(.5, '#ffd36e'); ug.addColorStop(1, '#ff9cc4');
-    rr(ctx, PAD, uy, W - PAD * 2, userH, 36); ctx.fillStyle = ug; ctx.fill();
-    ctx.font = `600 30px ${BODY}`; ctx.fillStyle = 'rgba(58,13,34,.7)'; ctx.fillText(`${round.name} 说`, PAD + 48, uy + 40);
-    drawLines(ctx, userLines, PAD + 48, uy + 92, 66, userFont, '#3a0d22', '#3a0d22');
-
-    // 每位 AI 的回复
-    items.forEach((r, i) => {
-      const top = tops[i], b = r.bot, bh = r.lines.length * LH + BP * 2, bx = PAD + AV + 28, by = top + NAME_H;
-      const g = ctx.createLinearGradient(PAD, top, PAD + AV, top + AV); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2);
-      ctx.save(); ctx.shadowColor = rgba(b.c1, .7); ctx.shadowBlur = 26; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PAD + AV / 2, top + 10 + AV / 2, AV / 2, 0, 6.283); ctx.fill(); ctx.restore();
-      if (faces[i]) { const s = AV * 80 / 64; ctx.drawImage(faces[i], PAD + AV / 2 - s * 40 / 80, top + 10 + AV / 2 - s * 44 / 80, s, s * 84 / 80); }
-      ctx.font = `30px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.72)'; ctx.fillText(b.name, bx + 6, top + 4);
-      const bgG = ctx.createLinearGradient(bx, by, bx + BW, by + bh); bgG.addColorStop(0, rgba(b.c1, .3)); bgG.addColorStop(1, 'rgba(255,255,255,.06)');
-      rr(ctx, bx, by, BW, bh, 30); ctx.fillStyle = bgG; ctx.fill();
-      const st = ctx.createLinearGradient(bx, by, bx + BW, by + bh); st.addColorStop(0, b.c1); st.addColorStop(.5, 'rgba(255,255,255,.2)'); st.addColorStop(1, b.c2);
-      ctx.lineWidth = 3; ctx.strokeStyle = st; ctx.stroke();
-      drawLines(ctx, r.lines, bx + BP, by + BP + 2, LH, botFont, '#fff7fb', '#ffd36e');
-    });
-
-    // 底部：大字印章 + 二维码
-    ctx.strokeStyle = 'rgba(255,211,110,.3)'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(PAD, footTop); ctx.lineTo(W - PAD, footTop); ctx.stroke(); ctx.setLineDash([]);
-    ctx.save(); ctx.translate(PAD + 200, footTop + 130); ctx.rotate(-.1);
-    ctx.font = `128px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const sg = ctx.createLinearGradient(0, -60, 0, 60); sg.addColorStop(0, '#fffbe0'); sg.addColorStop(.5, '#ffd36e'); sg.addColorStop(1, '#ff8a3d');
-    ctx.lineWidth = 10; ctx.strokeStyle = '#a8226e'; ctx.strokeText(round.stamp, 0, 6); ctx.fillStyle = sg; ctx.fillText(round.stamp, 0, 0);
-    ctx.restore();
-    ctx.font = `34px ${BODY}`; ctx.fillStyle = '#fff7fb'; ctx.textBaseline = 'top';
-    ctx.fillText(qr ? '扫码进群，说什么都被夸' : '来 AI 夸夸群，说什么都被夸', PAD, footTop + 236);
-    ctx.font = `28px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.6)';
-    ctx.fillText('五位 AI 夸夸师 · 24 小时在线', PAD, footTop + 286);
-    if (qr) {
-      const q = 230, qx = W - PAD - q, qy = footTop + 56;
-      rr(ctx, qx - 16, qy - 16, q + 32, q + 32, 24); ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.drawImage(qr, qx, qy, q, q);
-    }
-    return c.toDataURL('image/jpeg', .92);
-  }
-
-  async function open(round) {
-    let m = $('#posterModal');
-    if (!m) {
-      m = document.createElement('div'); m.id = 'posterModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', '夸夸海报');
-      document.body.appendChild(m);
-      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
-    }
-    m.hidden = false;
-    m.innerHTML = '<div class="pm-wait">海报生成中…</div>';
-    SFX.sparkle();
-    const url = await render(round);
-    const canSave = window.self === window.top && !/MicroMessenger/i.test(navigator.userAgent);
-    m.innerHTML = `<div class="pm-img"><img src="${url}" alt="本轮夸夸海报"></div>
-      <p>长按图片保存，发到朋友圈</p>
-      <div class="pm-row">${canSave ? `<a href="${url}" download="夸夸海报.jpg">保存图片</a>` : ''}<button type="button" data-close>关闭</button></div>`;
-  }
-  return { open, render };
-})();
-
-function addPosterBtn(round) {
-  const el = addEl(`<button class="poster-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>生成夸夸海报 · 发朋友圈</button>`);
-  el.addEventListener('click', () => POSTER.open(round));
 }
 
 /* ---------- 交互绑定 ---------- */
@@ -1661,17 +1497,14 @@ sheet.addEventListener('click', e => {
 $('#fxRand').addEventListener('click', () => { SFX.init(); shuffle(fxKeys).slice(0, 3).forEach((k, i) => setTimeout(() => play(k), i * 450)); });
 
 /* ---------- 开屏 & 入群 ---------- */
-/* 快捷短句：每轮随机换一批，保证一行放得下 */
-const CHIP_POOL = ['按时起床了', '加班到十点', '考试过了！', '胖了三斤', '被领导批评', '吃了顿好的', '跑了五公里', '今天好累', '面试被拒了', '学会做饭了', '早睡了一次', '收拾了房间', '喝了八杯水', '拿到工资了', '失恋了', '准时下班了'];
-function refreshChips() {
-  const box = $('#chips'), mega = box.querySelector('.mega');
-  box.querySelectorAll('.chip:not(.mega)').forEach(c => c.remove());
-  for (const t of shuffle(CHIP_POOL).slice(0, innerWidth < 385 ? 2 : 3)) {   // 窄屏放 2 句
-    const c = document.createElement('button'); c.className = 'chip'; c.type = 'button'; c.dataset.text = t; c.textContent = t; box.appendChild(c);
-  }
-  mega && box.prepend(mega);
+/* 快捷短句：一行放不下时，从最后一句开始隐藏，保证显示出来的都是完整的 */
+function fitChips() {
+  const box = $('#chips'), chips = [...box.querySelectorAll('.chip:not(.mega)')];
+  chips.forEach(c => { c.hidden = false; });
+  for (let k = chips.length - 1; k >= 0 && box.scrollWidth > box.clientWidth + 1; k--) chips[k].hidden = true;
 }
-refreshChips();
+fitChips();
+addEventListener('resize', fitChips);
 
 /* 开屏装饰：夸夸气泡轮流飘起 */
 const FLOAT_WORDS = ['太棒了！', '绝绝子', 'YYDS', '宝藏本藏', '你超棒', '封神！', '爱了爱了', '天花板', '好厉害', '666', '神仙下凡', 'respect'];
