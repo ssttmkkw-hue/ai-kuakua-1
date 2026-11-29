@@ -4,7 +4,8 @@
 
 - `index.html`：整个网页（直接用浏览器打开也能玩，此时只有通用兜底话）。
 - `server.js`：服务端，提供网页和 `/api/praise`，替网页调用 AI 接口。只用 Node 18+ 自带模块，无需安装依赖。
-- 9 位夸夸师，人设说明见 [docs/characters.md](docs/characters.md)。成员配置在 `index.html` 的 `BOTS`，真 AI 的人设提示词在 `server.js` 的 `PERSONAS`。
+- 9 位夸夸师，人设和真正发给 AI 的内容见 [docs/characters.md](docs/characters.md)。
+- `prompts.js`：发给 AI 的全部内容（人设、按浓度变化的规则、请求模板、返回整理、情绪判断）。`node tools/print-prompts.js suan 7 今天按时起床了` 可打印真实请求。
 - 除开场白和回访问候外，所有回复都走真 AI；AI 请求失败时退回几句通用兜底话。
 - 每轮从 9 位里随机抽 4～5 位回复（军师档 3～4 位，全员爆夸 9 位全上），请求同时发出、谁先返回谁先上屏。约 4 成轮次再由一位没发言的群友用真 AI「接话」。
 
@@ -56,7 +57,7 @@
 
 ## 夸夸浓度（右上角设置）
 
-滑杆 0～10 分，默认 7 分，保存在本地。数值随请求传给服务端，服务端按档位改写 AI 的回复要求（`server.js` 的 `TONES`），前端按档位调整发言人数和特效（`index.html` 的 `TONES`）。
+滑杆 0～10 分，默认 7 分，保存在本地。数值随请求传给服务端，服务端按档位改写 AI 的回复要求（`prompts.js` 的 `TONES`），前端按档位调整发言人数和特效（`index.html` 的 `TONES`）。服务端的档位规则在 `prompts.js` 的 `TONES`。
 
 | 分数 | 档位 | AI 回复 | 发言与特效 |
 |---|---|---|---|
