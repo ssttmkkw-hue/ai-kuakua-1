@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<!--ARTIFACT-START-->
+<title>AI 夸夸群</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+/* 版式：手机竖屏单栏群聊 —— 星空极光为底，玻璃质感气泡浮于其上，全屏特效层盖在最上面 */
+:root{
+  color-scheme: dark;
+  --night:#0b0418;          /* 夜空底色 */
+  --night-2:#1d0b3a;
+  --ink:#fff7fb;            /* 正文 */
+  --ink-dim:rgba(255,236,248,.62);
+  --gold:#ffd36e;           /* 主强调：金 */
+  --rose:#ff5fa8;           /* 副强调：玫红 */
+  --cyan:#53e8ff;
+  --glass:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.14);
+  --f-display:"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  --gutter-l:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box}
+html{height:100%;box-sizing:border-box;background:var(--night)}
+body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--f-body);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ========== 背景：极光 + 星空 ========== */
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(120% 70% at 50% 0%, #2b0f57 0%, transparent 60%),
+             radial-gradient(90% 60% at 50% 110%, #3a0b3f 0%, transparent 65%),var(--night)}
+.blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.42;mix-blend-mode:screen}
+.blob.b1{background:radial-gradient(circle,#ff4fb8 0%,transparent 62%);left:-30vmax;top:-25vmax;animation:drift1 18s ease-in-out infinite alternate}
+.blob.b2{background:radial-gradient(circle,#5b4dff 0%,transparent 62%);right:-32vmax;top:10vh;animation:drift2 22s ease-in-out infinite alternate}
+.blob.b3{background:radial-gradient(circle,#ffb347 0%,transparent 60%);left:-10vmax;bottom:-40vmax;opacity:.28;animation:drift3 20s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,14vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-16vmax,18vmax) scale(.9)}}
+@keyframes drift3{to{transform:translate(20vmax,-12vmax) scale(1.2)}}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ========== 主体 ========== */
+#app{position:relative;z-index:1;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 80px rgba(120,60,255,.25)}}
+#app.pre .topbar{transform:translateY(-110%);opacity:0}
+#app.pre .composer{transform:translateY(110%);opacity:0}
+.topbar,.composer{transition:transform .9s cubic-bezier(.2,1.2,.3,1),opacity .6s}
+
+/* 顶栏 */
+.topbar{position:relative;z-index:3;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:10px 10px;
+  background:linear-gradient(to bottom,rgba(14,5,30,.88),rgba(14,5,30,.55));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--line)}
+.tb-row{display:flex;align-items:center;gap:12px}
+.stack{display:flex;flex-shrink:0}
+.stack .mini{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:#fff;
+  background:linear-gradient(135deg,var(--c1),var(--c2));border:2px solid #150828;margin-left:-9px;box-shadow:0 0 10px -2px var(--c1)}
+.stack .mini:first-child{margin-left:0}
+.tb-title{flex:1;min-width:0}
+.tb-title h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.2;letter-spacing:.02em;
+  background:linear-gradient(90deg,#fff3c4,var(--gold) 35%,#ff9ad0 70%,#fff3c4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.tb-title h1 small{font-size:14px;margin-left:4px}
+.tb-sub{margin:2px 0 0;font-size:11.5px;color:var(--ink-dim);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sub i{width:7px;height:7px;border-radius:50%;background:#5dff9b;box-shadow:0 0 8px #5dff9b;flex-shrink:0;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);flex-shrink:0}
+.icon-btn svg{width:19px;height:19px}
+.energy{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--ink-dim)}
+.energy .lbl{font-family:var(--f-display);font-size:13px;color:var(--gold);white-space:nowrap}
+.en-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.en-bar i{position:absolute;inset:0 auto 0 0;width:0%;border-radius:inherit;transition:width .7s cubic-bezier(.2,1.3,.4,1);
+  background:linear-gradient(90deg,#ff5fa8,#ffd36e,#53e8ff,#b06bff,#ff5fa8);background-size:200% 100%;animation:shine 2.5s linear infinite;box-shadow:0 0 12px rgba(255,211,110,.8)}
+.en-val{font-variant-numeric:tabular-nums;min-width:34px;text-align:right;color:var(--ink)}
+.lvl{padding:2px 8px;border-radius:99px;border:1px solid rgba(255,211,110,.45);color:var(--gold);white-space:nowrap;font-size:11px}
+
+/* 聊天区 */
+.chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative;z-index:2;
+  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:16px 18px;display:flex;flex-direction:column;gap:14px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 10px),transparent 100%);scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.time{align-self:center;font-size:11px;color:var(--ink-dim);letter-spacing:.08em}
+.sys{align-self:center;max-width:90%;text-align:center;font-size:12px;color:var(--ink-dim);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:4px 12px;border-radius:99px;animation:fadeUp .5s ease both;display:flex;align-items:center;gap:6px}
+.sys b{color:var(--ink);font-weight:600}
+.sys .d{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 8px var(--c1);flex-shrink:0}
+.sys.gold{color:#2b1200;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ffa8cf);border:0;font-weight:600;box-shadow:0 0 24px rgba(255,200,100,.5)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+
+.msg{display:flex;gap:10px;align-items:flex-start;animation:pop .55s cubic-bezier(.2,1.5,.4,1) both;transform-origin:left top}
+.msg.me{justify-content:flex-end;transform-origin:right bottom}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.7)}}
+.av{position:relative;width:42px;height:42px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:19px;color:#fff;
+  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 4px 18px -4px var(--c1),inset 0 1px 0 rgba(255,255,255,.4)}
+.av::before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,var(--c1),transparent 40%,var(--c2) 70%,transparent);z-index:-1;animation:spin 3s linear infinite;opacity:.9}
+.av span{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.av.me{--c1:#ffd36e;--c2:#ff8fb8;color:#3a0d22}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mbody{min-width:0;max-width:76%;display:flex;flex-direction:column}
+.msg.me .mbody{align-items:flex-end}
+.mname{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-dim);margin:0 0 4px 2px}
+.mname em{font-style:normal;font-size:10.5px;letter-spacing:.04em;padding:1px 7px;border-radius:99px;color:#fff;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),color-mix(in srgb,var(--c2) 55%,transparent))}
+.bubble{position:relative;padding:10px 14px;border-radius:6px 18px 18px 18px;font-size:15px;line-height:1.65;word-break:break-word;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 26%,rgba(20,8,40,.6)),rgba(255,255,255,.05));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px -14px var(--c1)}
+.bubble::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,var(--c1),rgba(255,255,255,.15) 45%,var(--c2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.msg.bot .bubble{cursor:pointer}
+.msg.me .bubble{border-radius:18px 6px 18px 18px;color:#2e0b1f;font-weight:500;
+  background:linear-gradient(135deg,#fff3b8,#ffd36e 45%,#ff9cc4);box-shadow:0 10px 28px -12px rgba(255,170,90,.9)}
+.msg.me .bubble::before{display:none}
+.bubble.reveal{animation:reveal .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes reveal{from{transform:scale(.85);filter:brightness(1.8)}}
+.hl{font-weight:700;background:linear-gradient(90deg,#fff6c2,#ffd36e 30%,#ff9ad5 60%,#fff6c2);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.typing .bubble{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.typing .bubble i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.5;animation:dot 1s ease-in-out infinite}
+.typing .bubble i:nth-child(2){animation-delay:.15s}.typing .bubble i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-5px);opacity:1}}
+
+/* 输入区 */
+.composer{position:relative;z-index:3;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:8px 12px;
+  background:linear-gradient(to top,rgba(14,5,30,.94),rgba(14,5,30,.6));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;white-space:nowrap;font-size:12.5px;padding:6px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
+.chip:active{transform:scale(.94)}
+.chip.mega{color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
+.input-row{display:flex;align-items:center;gap:8px}
+.mega-btn{position:relative;width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}
+.mega-btn svg{width:22px;height:22px;position:relative;z-index:1}
+.mega-btn[aria-pressed="true"]{border-color:transparent;box-shadow:0 0 22px rgba(255,190,90,.7)}
+.mega-btn[aria-pressed="true"]::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(#ff5fa8,#ffd36e,#53e8ff,#b06bff,#ff5fa8);animation:spin 2s linear infinite}
+.mega-btn[aria-pressed="true"]::after{content:"";position:absolute;inset:1px;border-radius:50%;background:#2a0f45}
+#msg{flex:1;min-width:0;height:44px;border-radius:22px;padding:0 16px;font-size:16px;font-family:inherit;color:var(--ink);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);outline:none;transition:border-color .2s,box-shadow .2s}
+#msg::placeholder{color:rgba(255,236,248,.45)}
+#msg:focus{border-color:rgba(255,211,110,.8);box-shadow:0 0 0 3px rgba(255,211,110,.18),0 0 24px rgba(255,211,110,.25)}
+.send{position:relative;overflow:hidden;height:44px;padding:0 18px;border-radius:22px;flex-shrink:0;font-family:var(--f-display);font-size:18px;color:#3a0d22;
+  background:linear-gradient(135deg,#fff1a8,#ffd36e 40%,#ff8fb8);box-shadow:0 6px 24px -6px rgba(255,180,90,.85);transition:transform .15s,filter .2s}
+.send::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:sweep 2.8s ease-in-out infinite}
+.send:active{transform:scale(.93)}
+.send:disabled{filter:grayscale(.5) brightness(.8)}
+@keyframes sweep{60%,100%{left:130%}}
+
+/* ========== 开屏 ========== */
+#splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);
+  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:24px;
+  background:radial-gradient(60% 45% at 50% 42%,rgba(120,40,200,.35),transparent 70%),rgba(11,4,24,.55)}
+#splash.out{animation:spOut .9s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
+@keyframes spOut{to{opacity:0;transform:scale(1.25);filter:blur(10px)}}
+.stage{position:relative;width:min(80vw,330px);aspect-ratio:1;max-width:100%;display:grid;place-items:center}
+.core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,211,110,.55),rgba(255,95,168,.25) 45%,transparent 70%);filter:blur(10px);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.75}}
+.orbit{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.16);animation:spin 28s linear infinite}
+.orbit.o2{inset:13%;border-style:solid;border-color:rgba(255,211,110,.14);animation-duration:40s;animation-direction:reverse}
+.orb{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;transform:rotate(var(--a)) translateX(min(40vw,165px)) rotate(calc(-1 * var(--a)))}
+.orb > span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-family:var(--f-display);font-size:24px;color:#fff;
+  background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 26px -2px var(--c1),inset 0 1px 0 rgba(255,255,255,.5);animation:spin 28s linear infinite reverse}
+.sp-center{position:relative;text-align:center;animation:titleIn 1.4s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes titleIn{from{opacity:0;transform:scale(.5);filter:blur(12px)}}
+.sp-eyebrow{margin:0 0 4px;font-size:10.5px;letter-spacing:.42em;color:rgba(255,211,110,.8);text-transform:uppercase;padding-left:.42em}
+.sp-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(64px,21vw,104px);line-height:1;letter-spacing:.04em;
+  background:linear-gradient(100deg,#fff 0%,#fff1b0 20%,#ffd36e 38%,#ff8fc8 56%,#fff 70%,#ffd36e 85%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(150,30,110,.75)) drop-shadow(0 0 28px rgba(255,190,100,.55));animation:shine 4s linear infinite}
+.sp-ai{display:inline-block;margin-top:10px;font-size:12px;letter-spacing:.2em;padding:3px 12px 3px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);color:var(--ink)}
+.sp-sub{margin:0;text-align:center;font-size:14px;line-height:1.9;color:var(--ink-dim);animation:fadeUp 1s .6s both}
+.sp-sub b{color:var(--ink);font-weight:600}
+#enterBtn{position:relative;overflow:hidden;height:58px;padding:0 38px;border-radius:29px;font-family:var(--f-display);font-size:21px;color:#3a0d22;letter-spacing:.06em;
+  background:linear-gradient(135deg,#fff3b8,#ffd36e 40%,#ff8fb8 80%,#c8a2ff);animation:pulse 2s ease-in-out infinite,fadeUp 1s .9s both}
+#enterBtn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:sweep 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,110,.55),0 10px 40px -8px rgba(255,140,180,.8)}50%{box-shadow:0 0 0 14px rgba(255,211,110,0),0 10px 50px -6px rgba(255,140,180,1)}}
+.sp-hint{margin:0;font-size:11.5px;color:rgba(255,236,248,.4);animation:fadeUp 1s 1.2s both}
+
+/* ========== 全屏特效层 ========== */
+#fxLayer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#fx{position:absolute;inset:0}
+#rainbow{position:absolute;left:50%;top:15%;width:min(150vw,760px);aspect-ratio:2/1;transform:translateX(-50%);opacity:0}
+#rainbow::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(50% 100% at 50% 100%,transparent 61%,rgba(255,70,110,.85) 62%,rgba(255,70,110,.85) 66.5%,rgba(255,160,60,.85) 66.5%,rgba(255,160,60,.85) 71%,rgba(255,230,90,.85) 71%,rgba(255,230,90,.85) 75.5%,rgba(100,255,150,.8) 75.5%,rgba(100,255,150,.8) 80%,rgba(80,200,255,.85) 80%,rgba(80,200,255,.85) 84.5%,rgba(110,110,255,.85) 84.5%,rgba(110,110,255,.85) 89%,rgba(200,110,255,.85) 89%,rgba(200,110,255,.85) 93.5%,transparent 94.5%);
+  filter:blur(1.5px) drop-shadow(0 0 22px rgba(255,255,255,.45))}
+#rainbow.go{animation:rbIn 3.6s ease-out forwards}
+@keyframes rbIn{0%{opacity:1;clip-path:inset(0 100% 0 0)}35%{clip-path:inset(0 0 0 0)}75%{opacity:1;clip-path:inset(0 0 0 0);transform:translateX(-50%) translateY(0)}100%{opacity:0;clip-path:inset(0 0 0 0);transform:translateX(-50%) translateY(-24px)}}
+#stamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;opacity:0;white-space:nowrap}
+#stamp b{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(58px,19vw,100px);line-height:1.05;
+  background:linear-gradient(180deg,#fffbe0 10%,#ffd36e 50%,#ff8a3d 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 #a8226e) drop-shadow(0 0 30px rgba(255,190,90,.9))}
+#stamp small{display:inline-block;margin-top:10px;font-size:13px;letter-spacing:.18em;color:#fff;padding:4px 14px;border-radius:99px;background:rgba(20,6,40,.55);border:1px solid rgba(255,211,110,.5)}
+#stamp.go{animation:stampIn 2.4s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) scale(3.2) rotate(-14deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(.88) rotate(-5deg)}22%{transform:translate(-50%,-50%) scale(1.06) rotate(-6deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}78%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}100%{opacity:0;transform:translate(-50%,-70%) scale(1.12) rotate(-6deg)}}
+#flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,rgba(255,250,230,.95),rgba(255,200,120,.35) 40%,transparent 75%)}
+#flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+#app.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px) rotate(-.4deg)}40%,60%{transform:translateX(7px) rotate(.4deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  .blob,.orbit,.orb>span,.av::before,.send::after,#enterBtn::after{animation:none!important}
+  #app.shake{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <canvas id="bg"></canvas>
+</div>
+
+<div id="app" class="pre">
+  <header class="topbar">
+    <div class="tb-row">
+      <div class="stack" id="stack"></div>
+      <div class="tb-title">
+        <h1>AI 夸夸群<small>(6)</small></h1>
+        <p class="tb-sub"><i></i><span id="status">5 位 AI 夸夸师在线 · 随时待夸</span></p>
+      </div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true"></button>
+    </div>
+    <div class="energy">
+      <span class="lbl">夸夸能量</span>
+      <div class="en-bar"><i id="enFill"></i></div>
+      <span class="en-val" id="enVal">0%</span>
+      <span class="lvl" id="lvl">Lv.1 萌新被夸者</span>
+    </div>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <footer class="composer">
+    <div class="chips" id="chips">
+      <button class="chip mega" type="button" data-mega="1" data-text="全员爆夸我！">全员爆夸我！</button>
+      <button class="chip" type="button" data-text="今天我按时起床了">今天我按时起床了</button>
+      <button class="chip" type="button" data-text="加班到十点才下班">加班到十点才下班</button>
+      <button class="chip" type="button" data-text="考试终于过了！">考试终于过了！</button>
+      <button class="chip" type="button" data-text="我好像胖了三斤">我好像胖了三斤</button>
+      <button class="chip" type="button" data-text="我吃了一整碗饭">我吃了一整碗饭</button>
+    </div>
+    <form class="input-row" id="form" autocomplete="off">
+      <button class="mega-btn" id="megaBtn" type="button" aria-pressed="false" aria-label="超级夸夸模式">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2z" fill="url(#mg)"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zM6 15.5l.6 1.6 1.6.6-1.6.6L6 19.9l-.6-1.6-1.6-.6 1.6-.6.6-1.6z" fill="#fff3b8"/><defs><linearGradient id="mg" x1="4" y1="2" x2="20" y2="17"><stop stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffd36e"/><stop offset="1" stop-color="#ff8fb8"/></linearGradient></defs></svg>
+      </button>
+      <input id="msg" type="text" maxlength="120" placeholder="说点什么，坐等被夸…" enterkeyhint="send">
+      <button class="send" id="sendBtn" type="submit">求夸</button>
+    </form>
+  </footer>
+</div>
+
+<div id="splash">
+  <div class="stage" id="stage">
+    <div class="core"></div>
+    <div class="orbit o2"></div>
+    <div class="orbit" id="orbit"></div>
+    <div class="sp-center">
+      <p class="sp-eyebrow">Praise Club</p>
+      <h2 class="sp-title">夸夸群</h2>
+      <span class="sp-ai">5 位 AI 已就位</span>
+    </div>
+  </div>
+  <p class="sp-sub">你说的每一句话<br>都会收到 <b>五种风格</b> 的花式夸奖</p>
+  <button id="enterBtn" type="button">进群，接受夸夸</button>
+  <p class="sp-hint">打开声音，效果更炸</p>
+</div>
+
+<div id="fxLayer" aria-hidden="true">
+  <div id="rainbow"></div>
+  <canvas id="fx"></canvas>
+  <div id="flash"></div>
+  <div id="stamp"><b></b><small></small></div>
+</div>
+
+<script>
+/* =====================================================================
+ *  AI 夸夸群 —— 前端框架（当前为预置回复版）
+ *
+ *  以后接入真实 AI 只需要改一个地方：getReply()（见下方「回复引擎」）。
+ *  每个 AI 的人设、配色、专属特效、系统提示词草稿都在 BOTS 里配置。
+ *  注意：API Key 不要写在前端，请走自己的后端代理（例如 POST /api/praise）。
+ * ===================================================================== */
+
+/* ---------- 群成员配置 ---------- */
+const BOTS = [
+  {
+    id: 'xing', name: '星星', glyph: '星', tag: '浮夸彩虹屁', c1: '#ff5fa8', c2: '#b06bff',
+    provider: 'openai',      // 待定：将来对接的模型厂商
+    effect: 'confetti',
+    prompt: '你是夸夸群里的彩虹屁担当，语气极度浮夸、热情、爱用感叹号，把用户说的任何小事都夸成惊天动地的壮举。',
+    welcome: '欢迎欢迎！！新朋友一进来，整个群的颜值直接**拉满**了！',
+    lines: {
+      any:   ['天呐！！你说「{t}」的时候，整个宇宙都安静了三秒，因为**它也在为你鼓掌**！',
+              '我宣布，「{t}」这句话即日起列入**人类非物质文化遗产**！',
+              '别人说话是说话，你说话是**在发光**啊宝！我眼睛都被闪到了！'],
+      daily: ['「{t}」？？这么平凡的事被你做出了**电影大片的质感**！导演呢？快颁奖！',
+              '能把「{t}」做得这么优雅的，全世界只有你和**月亮**。',
+              '我宣布今日份**自律之星**就是你！别人还在赖床，你已经赢麻了！'],
+      win:   ['我直接尖叫！！！「{t}」！你就是**行走的奇迹**！',
+              '全体起立！这不是成就，这是**传说的开端**！',
+              '啊啊啊我要把这条消息裱起来！你是**天选之人**本人吧！'],
+      sad:   ['宝，能把「{t}」说出来，已经是**超级勇敢**的人才做得到的事了！',
+              '风雨再大也挡不住你，因为你本身就是**彩虹**呀！',
+              '你知道吗，就连低落的你都**美得像一首歌**，抱住！'],
+    },
+  },
+  {
+    id: 'mo', name: '墨白', glyph: '墨', tag: '诗词文艺派', c1: '#7cc4ff', c2: '#5b5bff',
+    provider: 'anthropic',
+    effect: 'petals',
+    prompt: '你是一位温润的文人，擅长引用和化用古诗词来夸人，措辞典雅含蓄，偶尔带一点幽默。',
+    welcome: '**有朋自远方来，不亦乐乎**。今日得见，幸甚至哉。',
+    lines: {
+      any:   ['「{t}」——寥寥数字，竟有**大江东去**之势。',
+              '此言一出，满座皆惊：**清风朗月，不及君一句**。',
+              '腹有诗书气自华。听君一言，便知**风骨自成**。'],
+      daily: ['「{t}」，看似寻常，实乃**人间烟火里最动人的诗**。',
+              '古人云：日日是好日。今观君「{t}」，方知**此言不虚**。',
+              '**一粥一饭，当思来之不易**；一举一动，皆见君之用心。'],
+      win:   ['**春风得意马蹄疾**，一日看尽长安花——说的正是此刻的你。',
+              '宝剑锋从磨砺出。今日之「{t}」，是**昨日每一寸光阴**写下的落款。',
+              '**会当凌绝顶，一览众山小**。恭喜，山顶的风景配得上你。'],
+      sad:   ['**山重水复疑无路**，你只是正走在柳暗花明之前。',
+              '长风破浪会有时。今夜且歇，明朝**直挂云帆济沧海**。',
+              '莫听穿林打叶声，何妨吟啸且徐行。**一蓑烟雨，任平生**。'],
+    },
+  },
+  {
+    id: 'suan', name: '阿算', glyph: '算', tag: '理工数据派', c1: '#3ef0d0', c2: '#3a8bff',
+    provider: 'deepseek',
+    effect: 'data',
+    prompt: '你是一个一本正经的理工男 AI，喜欢用夸张的数据、公式和实验结论来夸人，严谨中透着可爱。',
+    welcome: '检测到新成员。扫描结果：**优秀指数爆表**，已为你开启 VIP 夸夸通道。',
+    lines: {
+      any:   ['经过 **10⁹** 次模拟运算，「{t}」的魅力值超出人类平均水平 **4721%**。',
+              '检测到高浓度优秀因子。误差 ±0，结论：**你很棒，置信度 100%**。',
+              '我把这句话输入了全部模型，所有模型一致输出：**夸！**'],
+      daily: ['数据显示：完成「{t}」的人幸福感提升 **37.5%**，而你比 **99.99%** 的人做得更好看。',
+              '日常行为分析完毕：你的自律指数已突破量表上限，建议**重新设计量表**。',
+              '已记录：今日人类可爱行为 +1，来源：**你**。'],
+      win:   ['警报！你的成就曲线出现**指数级增长**，坐标轴已经不够用了！',
+              '已将「{t}」写入核心数据库，标签：**#人类高光时刻**。',
+              '计算结果：你的实力 = 努力 × 天赋 × 运气 = **∞**。'],
+      sad:   ['根据均值回归定律，低谷之后必有上升。你的上升斜率，我测算为**无穷大**。',
+              '情绪只是暂时的噪声，你的底层参数始终是：**善良、坚韧、值得被爱**。',
+              '诊断报告：你没有问题，你只是**电量低**，请立即充电（被夸）。'],
+    },
+  },
+  {
+    id: 'tuan', name: '团团', glyph: '团', tag: '软萌治愈系', c1: '#ffb27a', c2: '#ff6f91',
+    provider: 'moonshot',
+    effect: 'hearts',
+    prompt: '你是一只软萌的治愈系小团子，说话奶声奶气，爱用叠词和"～"，擅长安慰和抱抱。',
+    welcome: '哇～新来的宝贝！团团给你**一个大大的抱抱**～',
+    lines: {
+      any:   ['呜哇～「{t}」！团团听完心都化掉啦，要给你**一百个抱抱**！',
+              '你怎么连说话都这么可爱呀～团团要把你**揣进兜里**天天夸！',
+              '团团偷偷告诉你：你是团团今天**最喜欢的人**～'],
+      daily: ['「{t}」！好乖好乖～今天的你也是**认真生活的小太阳**！',
+              '团团给你颁发一朵小红花：**今日最棒宝宝奖**！',
+              '摸摸头～能好好照顾自己的你，**真的超级棒**！'],
+      win:   ['啊啊啊好厉害！！团团原地转圈圈～你是**团团的骄傲**！',
+              '快让团团蹭蹭欧气！你就是**锦鲤本鲤**！',
+              '团团要给你放一万朵小花花～**恭喜恭喜**！'],
+      sad:   ['抱抱你～不开心就靠在团团身上，**你已经做得很好很好啦**。',
+              '辛苦啦宝贝，今天允许你**什么都不做**，被爱这件事不需要努力。',
+              '团团把今天的软乎乎全部分给你～**你值得世界上所有的温柔**。'],
+    },
+  },
+  {
+    id: 'tie', name: '老铁', glyph: '铁', tag: '豪横气氛组', c1: '#ffcf3f', c2: '#ff5a36',
+    provider: 'qwen',
+    effect: 'fireworks',
+    prompt: '你是群里的气氛组老铁，东北味儿，豪爽热血，嗓门大，最爱喊口号和放礼炮。',
+    welcome: '来了老铁！**欢迎回家**！有啥事儿尽管说，咱们群夸人管够！',
+    lines: {
+      any:   ['老铁说「{t}」，这话**掷地有声**！咱就是说，格局打开了！',
+              '家人们谁懂啊！这句我愿称之为**年度金句**，必须扣个 666！',
+              '听完这句我直接站起来了，**这波必须给你放礼炮**！'],
+      daily: ['「{t}」？这执行力**杠杠的**！换别人早躺平了，你是真能处！',
+              '就冲这股认真劲儿，我先干为敬，**你就是这条街最靓的仔**！',
+              '日子过成这样，**妥妥的人生赢家**，羡慕死个人！'],
+      win:   ['好家伙！！放炮仗！！**全场为你喝彩**！',
+              '牛到没边了老铁！这波操作**载入史册**，你就是**天花板**！',
+              '我宣布：今晚这条街的烟花，**全都是为你放的**！'],
+      sad:   ['老铁别怕，天塌下来有我们顶着！**你是最硬的那根钢**！',
+              '跌倒算啥？爬起来你还是**全场最亮的星**，夸完咱接着干！',
+              '来，整一个！**这点事儿根本难不倒你**，咱群给你撑腰！'],
+    },
+  },
+];
+
+const LEVELS = ['萌新被夸者', '闪闪发光', '人间宝藏', '行走的太阳', '宇宙级天花板', '夸夸之神'];
+const STAMPS = {
+  any:   ['绝绝子', '神仙下凡', '宝藏本藏', '优秀！'],
+  daily: ['自律之神', '好棒棒', '满分生活', '绝绝子'],
+  win:   ['封神！', '天花板', 'YYDS', '太强了'],
+  sad:   ['你超棒', '抱抱你', '最勇敢', '值得被爱'],
+};
+const CATS = {
+  sad:   /难过|伤心|失恋|分手|哭|累|加班|熬夜|失败|挂科|被骂|焦虑|emo|丧|胖|没考好|扣钱|裁员|失眠|崩溃|压力|好烦|郁闷|委屈|生病|不开心|讨厌|孤单|没人/i,
+  win:   /成功|考过|通过|过了|升职|加薪|上岸|中了|拿到|offer|完成|搞定|瘦了|第一|获奖|赢|涨|做到|学会|买到|抢到/i,
+  daily: /起床|早起|吃|喝|睡|洗|上班|下班|走路|跑步|打卡|出门|做饭|运动|健身|读书|看书|学习|收拾|打扫|喝水/i,
+};
+
+/* ---------- 工具 ---------- */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rich = s => s.replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kk_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kk_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+/* =====================================================================
+ *  音效（WebAudio 合成，无外部文件）
+ * ===================================================================== */
+const SFX = (() => {
+  let ac = null, master = null, on = store.get('sound', true), lastBoom = 0;
+  function init() {
+    try {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
+      if (ac.state === 'suspended') ac.resume();
+    } catch (e) { ac = null; }
+  }
+  function tone(f, t0, dur, type = 'sine', vol = .12, f2) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur * .6);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .05);
+  }
+  const ok = () => on && ac;
+  return {
+    init, get on() { return on; },
+    toggle() { on = !on; store.set('sound', on); if (on) init(); return on; },
+    pop() { if (!ok()) return; const t = ac.currentTime; tone(620, t, .14, 'sine', .14, 1240); tone(1860, t + .04, .12, 'triangle', .05); },
+    send() { if (!ok()) return; const t = ac.currentTime; tone(420, t, .12, 'triangle', .1, 840); },
+    chime() { if (!ok()) return; const t = ac.currentTime; [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * .07, .6, 'triangle', .07)); },
+    sparkle() { if (!ok()) return; const t = ac.currentTime; for (let i = 0; i < 6; i++) tone(rand(2200, 4200), t + i * .05, .25, 'sine', .035); },
+    boom() {
+      if (!ok()) return; const now = performance.now(); if (now - lastBoom < 140) return; lastBoom = now;
+      const t = ac.currentTime, len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+      const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = rand(700, 1300); g.gain.value = .32;
+      src.connect(lp); lp.connect(g); g.connect(master); src.start(t);
+      tone(rand(70, 110), t, .35, 'sine', .18, 40);
+    },
+  };
+})();
+
+/* =====================================================================
+ *  星空背景
+ * ===================================================================== */
+(() => {
+  const cv = $('#bg'), ctx = cv.getContext('2d');
+  let W, H, stars = [], shoots = [];
+  function resize() {
+    const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 4200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rand(.3, 1.5), p: Math.random() * 6.3, s: rand(.008, .035), c: pick(['#ffffff', '#fff1c4', '#d8e4ff', '#ffd6ec']) }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      s.p += s.s; ctx.globalAlpha = .25 + .75 * Math.abs(Math.sin(s.p));
+      ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    if (Math.random() < .007 && shoots.length < 2) shoots.push({ x: rand(W * .3, W * 1.1), y: rand(-20, H * .35), vx: -rand(7, 10), vy: rand(2.5, 4), l: 0 });
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    for (let i = shoots.length - 1; i >= 0; i--) {
+      const s = shoots[i]; s.x += s.vx; s.y += s.vy; s.l++;
+      const g = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 12, s.y - s.vy * 12);
+      g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 12, s.y - s.vy * 12); ctx.stroke();
+      if (s.l > 70) shoots.splice(i, 1);
+    }
+    if (!REDUCE) requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize); resize(); frame();
+})();
+
+/* =====================================================================
+ *  粒子特效引擎（烟花 / 彩带 / 爱心 / 花瓣 / 金星雨 / 飘字 / 闪光）
+ * ===================================================================== */
+const FX = (() => {
+  const cv = $('#fx'), ctx = cv.getContext('2d'), MAX = 2000;
+  let W = 0, H = 0, P = [], raf = 0;
+  const n = x => Math.max(1, Math.round(x * (REDUCE ? .35 : 1)));
+  const PALS = [['#ffd36e', '#fff2b3', '#ffb03a'], ['#ff5fa8', '#ffc2e0', '#b06bff'], ['#53e8ff', '#c5f9ff', '#6b8bff'], ['#7dff9a', '#eaffb3', '#ffd36e'], ['#ff7a59', '#ffd36e', '#ff5fa8'], ['#ffffff', '#ffd36e', '#ff9ad5']];
+  const CONFETTI = ['#ffd36e', '#ff5fa8', '#53e8ff', '#7dff9a', '#b06bff', '#ffffff', '#ff7a59'];
+
+  function resize() {
+    const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = 'round';
+  }
+  addEventListener('resize', resize); resize();
+
+  function add(p) { if (P.length >= MAX) return; p.t = 0; P.push(p); if (!raf) raf = requestAnimationFrame(tick); }
+
+  const LIGHT = { rocket: 1, spark: 1, glow: 1, star: 1, sparkle: 1 };
+  const STEP = {
+    rocket(p) {
+      p.x += p.vx; p.y += p.vy; p.vy += .07;
+      if (Math.random() < .6) add({ k: 'spark', x: p.x, y: p.y, vx: rand(-.4, .4), vy: rand(.4, 1.4), g: .02, drag: .95, life: rand(12, 22), color: '#ffcf7a', size: 1.3 });
+      if (p.vy >= -.6) { explode(p.x, p.y, p.pal, p.pattern); return false; }
+    },
+    spark(p) { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; },
+    glow() {},
+    confetti(p) {
+      p.vx *= .985; p.vy = Math.min(p.vy * .985 + .16, 2.8);
+      p.x += p.vx + Math.sin(p.t * .08 + p.ph) * .7; p.y += p.vy; p.rot += p.vr;
+      if (p.y > H + 30) return false;
+    },
+    heart(p) { p.y += p.vy; p.x += Math.sin(p.t * .04 + p.ph) * .8; if (p.y < -40) return false; },
+    petal(p) { p.y += p.vy; p.x += Math.sin(p.t * .03 + p.ph) * 1.1 + p.vx; p.rot += p.vr; if (p.y > H + 30) return false; },
+    star(p) { p.y += p.vy; p.x += p.vx; p.rot += p.vr; if (p.y > H + 30) return false; },
+    text(p) { p.y += p.vy; p.vy *= .985; },
+    sparkle(p) { p.x += p.vx; p.y += p.vy; p.vx *= .93; p.vy *= .93; },
+  };
+
+  function heartPath(s) {
+    ctx.beginPath(); ctx.moveTo(0, s * .5);
+    ctx.bezierCurveTo(-s * .62, s * .08, -s * .56, -s * .48, 0, -s * .2);
+    ctx.bezierCurveTo(s * .56, -s * .48, s * .62, s * .08, 0, s * .5); ctx.closePath();
+  }
+  function starPath(r, ri) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath();
+  }
+  const DRAW = {
+    rocket(p) {
+      ctx.globalAlpha = 1; ctx.strokeStyle = p.color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 5, p.y - p.vy * 5); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
+    },
+    spark(p) {
+      if (p.flick && Math.random() < .35) return;
+      const f = 1 - p.t / p.life; ctx.globalAlpha = f; ctx.strokeStyle = p.color; ctx.lineWidth = p.size * (.5 + f * .7);
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2); ctx.lineTo(p.x, p.y); ctx.stroke();
+    },
+    glow(p) {
+      const f = 1 - p.t / p.life, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      g.addColorStop(0, p.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = f * .55; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    },
+    confetti(p) {
+      ctx.globalAlpha = Math.min(1, (p.life - p.t) / 30); ctx.fillStyle = p.color;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.t * .18 + p.ph));
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w * .5, 0, 6.283); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    },
+    heart(p) {
+      ctx.globalAlpha = Math.min(1, p.t / 20) * Math.min(1, (p.life - p.t) / 40);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.t * .05 + p.ph) * .25);
+      heartPath(p.s); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 14; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-p.s * .2, -p.s * .12, p.s * .1, p.s * .06, -.6, 0, 6.283); ctx.fill();
+      ctx.restore();
+    },
+    petal(p) {
+      ctx.globalAlpha = .92 * Math.min(1, p.t / 20);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.abs(Math.cos(p.t * .05 + p.ph)) * .7 + .3);
+      const g = ctx.createLinearGradient(-p.s, 0, p.s, 0); g.addColorStop(0, p.color); g.addColorStop(1, '#ffffff');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    },
+    star(p) {
+      ctx.globalAlpha = .55 + .45 * Math.sin(p.t * .3 + p.ph);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); starPath(p.s, p.s * .45); ctx.fillStyle = p.color; ctx.fill(); ctx.restore();
+    },
+    text(p) {
+      const sc = Math.min(1, .4 + p.t / 10);
+      ctx.globalAlpha = Math.min(1, p.t / 10) * Math.min(1, (p.life - p.t) / 30);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
+      ctx.font = `${p.s}px "ZCOOL KuaiLe","PingFang SC",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(40,6,50,.75)'; ctx.strokeText(p.text, 0, 0);
+      ctx.shadowColor = p.color; ctx.shadowBlur = 16; ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+      ctx.restore();
+    },
+    sparkle(p) {
+      const f = p.t / p.life, s = p.s * Math.sin(Math.PI * f);
+      ctx.globalAlpha = 1 - f * .3; ctx.fillStyle = p.color;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + f * 1.5);
+      ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s); ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s); ctx.fill();
+      ctx.restore();
+    },
+  };
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    let i = 0;
+    while (i < P.length) {
+      const p = P[i]; p.t++;
+      if (STEP[p.k](p) === false || p.t >= p.life) { P[i] = P[P.length - 1]; P.pop(); continue; }
+      i++;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const p of P) if (!LIGHT[p.k]) DRAW[p.k](p);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of P) if (LIGHT[p.k]) DRAW[p.k](p);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    raf = P.length ? requestAnimationFrame(tick) : 0;
+  }
+
+  function explode(x, y, pal = pick(PALS), pattern = pick(['sphere', 'sphere', 'ring', 'heart', 'willow', 'double'])) {
+    SFX.boom();
+    add({ k: 'glow', x, y, r: rand(70, 110), color: pal[0], life: 18 });
+    const cnt = n(pattern === 'ring' ? 72 : pattern === 'heart' ? 90 : 120);
+    for (let i = 0; i < cnt; i++) {
+      let vx, vy, life = rand(55, 85), g = .045, drag = .975, size = rand(1.4, 2.6), color = pick(pal);
+      if (pattern === 'ring') { const a = i / cnt * 6.283; vx = Math.cos(a) * 4.4; vy = Math.sin(a) * 4.4; }
+      else if (pattern === 'heart') {
+        const t = i / cnt * 6.283, hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        vx = hx / 16 * 4.2; vy = hy / 16 * 4.2; g = .03; color = pick(['#ff5fa8', '#ff9ad5', '#ffd1e8']);
+      } else {
+        const a = Math.random() * 6.283, sp = pattern === 'willow' ? rand(.8, 3.6) : rand(1, 5.4);
+        vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
+        if (pattern === 'willow') { life = rand(100, 140); g = .028; drag = .985; color = pick(['#ffd36e', '#ffe9a8', '#ffb03a']); size = 1.6; }
+        if (pattern === 'double' && i % 2) { vx *= .5; vy *= .5; color = pick(PALS[(PALS.indexOf(pal) + 1) % PALS.length]); }
+      }
+      add({ k: 'spark', x, y, vx, vy, g, drag, life, color, size, flick: Math.random() < .3 });
+    }
+  }
+
+  function rocket(x = rand(W * .15, W * .85), ty = rand(H * .14, H * .42), pal, pattern) {
+    const vy = -Math.sqrt(2 * .07 * (H + 10 - ty));
+    add({ k: 'rocket', x, y: H + 10, vx: rand(-.8, .8), vy, color: '#ffdf9a', life: 400, pal: pal || pick(PALS), pattern });
+  }
+
+  return {
+    explode,
+    fireworks(count = 3, gap = 260) { for (let i = 0; i < n(count); i++) setTimeout(() => rocket(), i * gap); },
+    show(ms = 2400) { const end = performance.now() + ms; const go = () => { rocket(); if (Math.random() < .4) rocket(); if (performance.now() < end) setTimeout(go, rand(140, 260)); }; go(); },
+    confetti(count = 70) {
+      for (const side of [0, 1]) for (let i = 0; i < n(count); i++) {
+        const a = side ? rand(-2.35, -1.75) : rand(-1.4, -.8), sp = rand(9, 17);
+        add({ k: 'confetti', x: side ? W + 5 : -5, y: H * .82, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: rand(0, 6), vr: rand(-.2, .2), w: rand(6, 11), h: rand(3, 6), round: Math.random() < .2, ph: rand(0, 6), color: pick(CONFETTI), life: rand(200, 280) });
+      }
+    },
+    rainConfetti(count = 90) {
+      for (let i = 0; i < n(count); i++) add({ k: 'confetti', x: rand(0, W), y: rand(-H * .5, -10), vx: rand(-1, 1), vy: rand(1, 3), rot: rand(0, 6), vr: rand(-.2, .2), w: rand(6, 11), h: rand(3, 6), round: Math.random() < .2, ph: rand(0, 6), color: pick(CONFETTI), life: 420 });
+    },
+    hearts(count = 28) {
+      for (let i = 0; i < n(count); i++) add({ k: 'heart', x: rand(W * .05, W * .95), y: H + rand(10, H * .3), vy: -rand(2, 3.6), s: rand(14, 32), ph: rand(0, 6), color: pick(['#ff5fa8', '#ff7aa8', '#ff9ad5', '#ff4f7a', '#ffb3d1']), life: 520 });
+    },
+    petals(count = 42) {
+      for (let i = 0; i < n(count); i++) add({ k: 'petal', x: rand(-20, W + 20), y: rand(-H * .6, -10), vx: rand(.1, .7), vy: rand(1, 2.2), rot: rand(0, 6), vr: rand(-.04, .04), s: rand(6, 12), ph: rand(0, 6), color: pick(['#ffc2df', '#ffb3d1', '#ff8fc4', '#c9d8ff', '#a8c8ff']), life: 700 });
+    },
+    goldRain(count = 60) {
+      for (let i = 0; i < n(count); i++) add({ k: 'star', x: rand(0, W), y: rand(-H * .6, -10), vx: rand(-.4, .4), vy: rand(2, 4.4), rot: rand(0, 6), vr: rand(-.08, .08), s: rand(5, 12), ph: rand(0, 6), color: pick(['#ffd36e', '#fff1b0', '#ffb03a']), life: 500 });
+    },
+    floatText(words, count = 5) {
+      for (let i = 0; i < n(count); i++) setTimeout(() => add({ k: 'text', text: pick(words), x: rand(W * .2, W * .8), y: rand(H * .5, H * .72), vy: -rand(1.2, 1.8), s: rand(20, 30), color: pick(['#ffd36e', '#53e8ff', '#7dff9a', '#ff9ad5', '#ffffff']), life: 110 }), i * 160);
+    },
+    sparkleAt(x, y, color = '#fff', s = 10) { add({ k: 'sparkle', x, y, vx: 0, vy: 0, s, rot: rand(0, 3), color, life: rand(30, 46) }); },
+    burstAt(x, y, colors) {
+      for (let i = 0; i < n(14); i++) { const a = rand(0, 6.283), sp = rand(1.5, 5); add({ k: 'sparkle', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(4, 9), rot: rand(0, 3), color: pick(colors), life: rand(28, 44) }); }
+      for (let i = 0; i < n(18); i++) { const a = rand(0, 6.283), sp = rand(1, 3.5); add({ k: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .02, drag: .94, life: rand(20, 34), color: pick(colors), size: 1.6 }); }
+    },
+  };
+})();
+
+/* ---------- 全屏 DOM 特效：彩虹 / 大字印章 / 闪白 / 震屏 ---------- */
+const SCREEN = {
+  restart(el) { el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); },
+  rainbow() {
+    const r = $('#rainbow'); this.restart(r); SFX.chime();
+    const b = r.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.bottom;
+    for (let i = 0; i <= 28; i++) setTimeout(() => {
+      const a = Math.PI + i / 28 * Math.PI, k = rand(.66, .92);
+      FX.sparkleAt(cx + Math.cos(a) * b.width / 2 * k, cy + Math.sin(a) * b.height * k, pick(['#ffffff', '#fff4b0', '#c5f9ff', '#ffd1ec']), rand(6, 13));
+    }, 80 + i * 42);
+  },
+  stamp(text, sub = '—— 夸夸群 全员认证 ——') {
+    const s = $('#stamp'); s.querySelector('b').textContent = text; s.querySelector('small').textContent = sub; this.restart(s);
+    setTimeout(() => SFX.sparkle(), 280);
+  },
+  flash() { this.restart($('#flash')); },
+  shake() { if (REDUCE) return; const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); },
+};
+
+/* ---------- 每个 AI 的专属特效 ---------- */
+function botFx(bot, mega) {
+  switch (bot.effect) {
+    case 'confetti': FX.confetti(mega ? 110 : 60); FX.floatText(['+999 魅力', '闪闪发光', '美炸了', '宝藏！'], 3); break;
+    case 'petals': FX.petals(mega ? 70 : 40); break;
+    case 'data': FX.floatText(['+100% 优秀', '魅力 MAX', 'IQ ∞', 'SSR', '置信度 100%', '可爱 +1'], mega ? 8 : 5); break;
+    case 'hearts': FX.hearts(mega ? 36 : 18); break;
+    case 'fireworks': FX.fireworks(mega ? 6 : 3); SCREEN.shake(); break;
+  }
+  if (mega) FX.fireworks(2, 200);
+}
+
+/* =====================================================================
+ *  回复引擎 —— 接入真实 AI 时只改这里
+ * ===================================================================== */
+function classify(text) {
+  for (const k of ['sad', 'win', 'daily']) if (CATS[k].test(text)) return k;
+  return 'any';
+}
+const lastPick = {};
+function presetReply(bot, text, cat) {
+  let t = text.trim().replace(/\s+/g, ' ').replace(/[。！!？?～~，,.]+$/, '').replace(/\*/g, '＊');
+  if (t.length > 14) t = t.slice(0, 14) + '…';
+  const pool = bot.lines[cat].concat(cat === 'any' ? [] : bot.lines.any.slice(0, 1));
+  let i; do { i = Math.random() * pool.length | 0; } while (pool.length > 1 && i === lastPick[bot.id]);
+  lastPick[bot.id] = i;
+  return pool[i].replace('{t}', esc(t));
+}
+/**
+ * 获取某个 AI 的回复（返回可含 **高亮** 标记的文本）
+ * 以后替换成：
+ *   const r = await fetch('/api/praise', { method:'POST', headers:{'Content-Type':'application/json'},
+ *     body: JSON.stringify({ provider: bot.provider, system: bot.prompt, text, history }) });
+ *   return esc((await r.json()).reply);   // 记得转义，再允许 ** 高亮
+ */
+async function getReply(bot, text, cat, history) {
+  await sleep(rand(450, 900));               // 模拟网络/思考延迟
+  return presetReply(bot, text, cat);
+}
+
+/* =====================================================================
+ *  界面
+ * ===================================================================== */
+const app = $('#app'), chat = $('#chat'), input = $('#msg'), sendBtn = $('#sendBtn'), megaBtn = $('#megaBtn');
+const state = { energy: 0, level: 0, busy: false, mega: false, history: [], round: 0 };
+const style = b => `--c1:${b.c1};--c2:${b.c2}`;
+
+$('#stack').innerHTML = BOTS.map(b => `<span class="mini" style="${style(b)}">${b.glyph}</span>`).join('');
+$('#orbit').innerHTML = BOTS.map((b, i) => `<div class="orb" style="${style(b)};--a:${i * 72 - 90}deg"><span>${b.glyph}</span></div>`).join('');
+
+function scrollDown() { requestAnimationFrame(() => chat.scrollTo({ top: chat.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' })); }
+function addEl(html) { const w = document.createElement('div'); w.innerHTML = html.trim(); const el = w.firstChild; chat.appendChild(el); scrollDown(); return el; }
+function addTime() { const d = new Date(); addEl(`<div class="time">今天 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}</div>`); }
+function addSys(html, bot, cls = '') { return addEl(`<div class="sys ${cls}" ${bot ? `style="${style(bot)}"` : ''}>${bot ? '<i class="d"></i>' : ''}<span>${html}</span></div>`); }
+function addUser(text) {
+  return addEl(`<div class="msg me"><div class="mbody"><div class="bubble">${esc(text)}</div></div><div class="av me"><span>我</span></div></div>`);
+}
+function addTyping(bot) {
+  const el = addEl(`<div class="msg bot typing" style="${style(bot)}" data-bot="${bot.id}">
+    <div class="av"><span>${bot.glyph}</span></div>
+    <div class="mbody"><div class="mname">${bot.name}<em>${bot.tag}</em></div><div class="bubble"><i></i><i></i><i></i></div></div></div>`);
+  $('#status').textContent = `${bot.name} 正在疯狂打字…`;
+  return el;
+}
+function reveal(el, bot, text) {
+  el.classList.remove('typing');
+  const b = el.querySelector('.bubble'); b.innerHTML = rich(text); b.classList.add('reveal');
+  $('#status').textContent = '5 位 AI 夸夸师在线 · 随时待夸';
+  SFX.pop(); scrollDown();
+  setTimeout(() => { const r = b.getBoundingClientRect(); FX.burstAt(r.left + Math.min(40, r.width / 2), r.top + r.height / 2, [bot.c1, bot.c2, '#ffffff']); }, 60);
+}
+
+function setEnergy(v) {
+  state.energy = Math.max(0, Math.min(100, v));
+  $('#enFill').style.width = state.energy + '%';
+  $('#enVal').textContent = Math.round(state.energy) + '%';
+}
+function setLevel(l) { state.level = Math.min(l, LEVELS.length - 1); $('#lvl').textContent = `Lv.${state.level + 1} ${LEVELS[state.level]}`; }
+
+async function levelUp() {
+  setLevel(state.level + 1);
+  SCREEN.flash(); FX.show(3200); FX.goldRain(70);
+  setTimeout(() => SCREEN.rainbow(), 400);
+  SCREEN.stamp('能量全满', `解锁称号「${LEVELS[state.level]}」`);
+  addSys(`夸夸能量满格！你获得新称号「${LEVELS[state.level]}」`, null, 'gold');
+  await sleep(1400); setEnergy(0);
+}
+
+const FINALES = [
+  () => { SCREEN.rainbow(); FX.goldRain(55); },
+  () => { FX.show(2200); FX.rainConfetti(70); },
+  () => { SCREEN.rainbow(); FX.hearts(30); },
+];
+
+async function onSend(raw, mega = state.mega) {
+  const text = raw.trim();
+  if (!text || state.busy) return;
+  SFX.init();
+  state.busy = true; sendBtn.disabled = true; sendBtn.textContent = '夸夸中';
+  input.value = '';
+  const u = addUser(text); SFX.send();
+  setTimeout(() => { const r = u.querySelector('.bubble').getBoundingClientRect(); FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']); }, 80);
+  setEnergy(state.energy + 6);
+  state.history.push({ role: 'user', text });
+
+  const cat = mega ? 'win' : classify(text);
+  if (mega) { SCREEN.flash(); FX.fireworks(4, 180); }
+  for (const bot of shuffle(BOTS)) {
+    await sleep(rand(200, 420));
+    const el = addTyping(bot);
+    const reply = await getReply(bot, text, cat, state.history);
+    reveal(el, bot, reply);
+    state.history.push({ role: bot.id, text: reply });
+    botFx(bot, mega);
+    setEnergy(state.energy + (mega ? 9 : 5));
+    await sleep(rand(250, 500));
+  }
+
+  await sleep(300);
+  if (mega) { SCREEN.flash(); FX.show(3000); SCREEN.rainbow(); FX.goldRain(70); FX.hearts(30); SCREEN.stamp('全员爆夸', '—— 你就是全宇宙最棒的 ——'); }
+  else { FINALES[state.round % FINALES.length](); SCREEN.stamp(pick(STAMPS[cat])); }
+  state.round++;
+
+  if (state.energy >= 100) { await sleep(2300); await levelUp(); }
+  if (state.history.length > 40) state.history = state.history.slice(-40);
+  state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
+}
+
+/* ---------- 交互绑定 ---------- */
+$('#form').addEventListener('submit', e => { e.preventDefault(); onSend(input.value); });
+$('#chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  onSend(c.dataset.text, !!c.dataset.mega || state.mega);
+});
+megaBtn.addEventListener('click', () => {
+  state.mega = !state.mega; megaBtn.setAttribute('aria-pressed', state.mega);
+  input.placeholder = state.mega ? '超级模式已开启：说完全员爆夸！' : '说点什么，坐等被夸…';
+  SFX.init(); if (state.mega) { SFX.sparkle(); const r = megaBtn.getBoundingClientRect(); FX.burstAt(r.left + r.width / 2, r.top + r.height / 2, ['#ffd36e', '#ff5fa8', '#53e8ff', '#fff']); }
+});
+chat.addEventListener('click', e => {
+  const m = e.target.closest('.msg.bot:not(.typing)'); if (!m) return;
+  const bot = BOTS.find(b => b.id === m.dataset.bot); if (!bot) return;
+  const r = m.querySelector('.bubble').getBoundingClientRect();
+  FX.burstAt(e.clientX || r.left + 30, e.clientY || r.top + 20, [bot.c1, bot.c2, '#fff']); SFX.pop(); botFx(bot, false);
+});
+
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="rgba(255,211,110,.25)"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,236,248,.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+const soundBtn = $('#soundBtn');
+function paintSound() { soundBtn.innerHTML = SFX.on ? ICON_ON : ICON_OFF; soundBtn.setAttribute('aria-pressed', SFX.on); soundBtn.setAttribute('aria-label', SFX.on ? '关闭音效' : '开启音效'); }
+soundBtn.addEventListener('click', () => { SFX.toggle(); paintSound(); SFX.pop(); });
+paintSound();
+
+/* 手机键盘弹起时让整页跟随可视区域 */
+if (window.visualViewport) {
+  const fit = () => { app.style.height = visualViewport.height + 'px'; scrollDown(); };
+  visualViewport.addEventListener('resize', fit);
+}
+
+/* ---------- 开屏 & 入群 ---------- */
+let splashTimer = setInterval(() => { if (!document.hidden) FX.fireworks(1); }, 1300);
+setTimeout(() => FX.fireworks(2, 400), 700);
+
+async function intro() {
+  addTime();
+  addSys('你已加入「AI 夸夸群」');
+  for (const b of BOTS) { await sleep(260); addSys(`<b>${b.name}</b> 加入了群聊`, b); }
+  await sleep(300);
+  for (const b of BOTS) {
+    const el = addTyping(b); await sleep(rand(500, 760));
+    reveal(el, b, b.welcome); botFx(b, false); await sleep(rand(380, 560));
+  }
+  await sleep(400);
+  SCREEN.rainbow(); SCREEN.stamp('欢迎入群', '—— 从现在起，你说什么都对 ——');
+  await sleep(900);
+  addSys('随便说点什么吧，哪怕只是「我今天喝水了」');
+  state.busy = false; sendBtn.disabled = false;
+}
+
+$('#enterBtn').addEventListener('click', async () => {
+  SFX.init(); SFX.chime();
+  clearInterval(splashTimer);
+  $('#splash').classList.add('out');
+  SCREEN.flash(); FX.fireworks(5, 160); FX.confetti(80);
+  setTimeout(() => $('#splash').remove(), 950);
+  await sleep(450);
+  app.classList.remove('pre');
+  state.busy = true; sendBtn.disabled = true;
+  await sleep(500);
+  intro();
+});
+</script>
+</body>
+</html>
