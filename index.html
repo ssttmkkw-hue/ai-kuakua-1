@@ -122,6 +122,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .av span{position:relative;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 /* 角色脸：眨眼、说话、配饰各自会动 */
 .face{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.face-img{position:absolute;left:-25%;top:-25%;width:150%;height:150%;max-width:none;pointer-events:none;user-select:none}   /* 头像的静态部分：画布四周各留 25% 给探出圆外的配饰 */
 .face .eyes,.face .mouth,.face .acc,.face .scan{transform-box:fill-box;transform-origin:center}
 .face .eyes{animation:blink 4.6s infinite;animation-delay:var(--d,0s)}
 @keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
@@ -143,6 +144,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .av.say .face .praise{animation:portraitLift .65s ease-in-out}
 @keyframes portraitLift{45%{transform:translateY(-2px) rotate(-3deg)}}
 .stack .mini .face{transform:scale(1.09);transform-origin:50% 37%}
+.stack .mini .face-img{transform:scale(1.09);transform-origin:50% 41.33%}
 .face .ears{transform-origin:center bottom;animation:ears 2.8s ease-in-out infinite}
 @keyframes ears{50%{transform:scaleY(.86)}}
 .av.me{--c1:#ffd36e;--c2:#ff8fb8;color:#3a0d22}
@@ -3312,7 +3314,36 @@ Object.assign(FACES, {
     <path class="acc twinkle" fill="#ffce55" d="${star5(170,112,9,3.2)}"/>
     <g transform="scale(2.08333)"></g></g>`,
 });
-const faceHTML = bot => FACES[bot.id] ? `<svg class="face" viewBox="0 0 64 64" aria-hidden="true">${FACES[bot.id]()}</svg>` : `<span>${bot.glyph}</span>`;
+/* 头像拆成两层，保证聊天再长也不卡：
+   - 静态部分（轮廓、头发、衣服，占九成以上）每位只渲染一次，存成一张图片，页面上所有头像共用
+   - 会动的部分（眼睛、嘴巴、配饰）保留为矢量图层叠在上面，眨眼、说话、配饰动画照常
+   改头像只需要改 FACES，这里会自动拆分 */
+const FACE_ANIM = '.eyes,.mouth,.acc,.praise,.scan,.ears,.flame,.glint,.bulb,.twinkle,.sway';
+const faceCache = {};
+function facePieces(bot) {
+  if (faceCache[bot.id]) return faceCache[bot.id];
+  const inner = FACES[bot.id]();
+  let out = { img: '', overlay: inner };   // 拆分失败时退回整张矢量图
+  try {
+    const doc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${inner}</svg>`, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (root.nodeName !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('parse');
+    const outer = el => [...el.querySelectorAll(FACE_ANIM)].filter(e => !e.parentElement.closest(FACE_ANIM));
+    const still = root.cloneNode(true); outer(still).forEach(e => e.remove());
+    const moving = root.cloneNode(true), keep = new Set();
+    for (const e of outer(moving)) { keep.add(e); e.querySelectorAll('*').forEach(c => keep.add(c)); for (let a = e.parentElement; a && a !== moving; a = a.parentElement) keep.add(a); }
+    [...moving.querySelectorAll('*')].reverse().forEach(e => { if (!keep.has(e)) e.remove(); });
+    still.setAttribute('viewBox', '-16 -16 96 96'); still.setAttribute('width', '192'); still.setAttribute('height', '192');
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(still)], { type: 'image/svg+xml' }));
+    out = { img: url, overlay: [...moving.childNodes].map(n => new XMLSerializer().serializeToString(n)).join('').replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '') };
+  } catch (e) { /* 退回整张矢量图 */ }
+  return (faceCache[bot.id] = out);
+}
+const faceHTML = bot => {
+  if (!FACES[bot.id]) return `<span>${bot.glyph}</span>`;
+  const f = facePieces(bot);
+  return (f.img ? `<img class="face-img" src="${f.img}" alt="" draggable="false">` : '') + `<svg class="face" viewBox="0 0 64 64" aria-hidden="true">${f.overlay}</svg>`;
+};
 const avDelay = bot => `--d:${-(BOTS.indexOf(bot) * .73).toFixed(2)}s`;
 
 function paintStack() {   // 顶栏：前 4 位点亮的头像 + 剩余人数，群人数 = 点亮的夸夸师 + 玩家
