@@ -71,6 +71,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .stack .mini{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:#fff;
   background:linear-gradient(135deg,var(--c1),var(--c2));border:2px solid #150828;margin-left:-10px;box-shadow:0 0 10px -2px var(--c1)}
 .stack .mini:first-child{margin-left:0}
+.stack .mini.more{--c1:#3a2a5a;--c2:#241640;font-family:var(--f-body);font-size:10.5px;font-weight:700;color:var(--gold);box-shadow:none}
 .tb-title{flex:1;min-width:0}
 .tb-title h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.2;letter-spacing:.02em;white-space:nowrap;
   background:linear-gradient(90deg,#fff3c4,var(--gold) 35%,#ff9ad0 70%,#fff3c4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
@@ -347,8 +348,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="tb-row">
       <div class="stack" id="stack"></div>
       <div class="tb-title">
-        <h1>AI 夸夸群<small>(6)</small></h1>
-        <p class="tb-sub"><i></i><span id="status">5 位 AI 夸夸师在线 · 随时待夸</span></p>
+        <h1>AI 夸夸群<small>(10)</small></h1>
+        <p class="tb-sub"><i></i><span id="status">9 位 AI 夸夸师在线</span></p>
       </div>
       <div class="tb-actions">
         <button class="icon-btn" id="fsBtn" type="button" aria-label="恢复全屏" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -396,7 +397,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <h2 class="sp-title">夸夸<br>群</h2>
     </div>
   </div>
-  <p class="sp-sub" id="spSub">你说的每一句话<br>都会收到 <b>五种风格</b> 的花式夸奖</p>
+  <p class="sp-sub" id="spSub">你说的每一句话<br>都会收到 <b>九位 AI</b> 的花式夸奖</p>
   <label class="sp-name" for="nick"><span>群昵称</span><input id="nick" type="text" maxlength="10" placeholder="我" autocomplete="nickname" enterkeyhint="go"></label>
   <button id="enterBtn" type="button">进群，接受夸夸</button>
   <p class="sp-hint">进群自动开启音效，效果更炸</p>
@@ -451,119 +452,47 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 /* ---------- 群成员配置 ---------- */
 const BOTS = [
-  {
-    id: 'xing', name: '星星', glyph: '星', tag: '浮夸彩虹屁', c1: '#ff5fa8', c2: '#b06bff',
-    provider: 'openai',      // 待定：将来对接的模型厂商
-    fx: ['confetti', 'emoji', 'balloons', 'danmaku'],   // 专属特效池（见下方 EFFECTS），每次随机抽
+  /* 9 位夸夸师。人设提示词在 server.js 的 PERSONAS，说明见 docs/characters.md
+     fx：专属特效池（见下方 EFFECTS），每次随机抽；welcome/back：开场白和回访问候（仅有的固定话术） */
+  { id: 'xing', name: '星星', glyph: '星', c1: '#ff5fa8', c2: '#b06bff',
+    fx: ['confetti', 'emoji', 'balloons', 'danmaku'],
     danmaku: ['美到犯规', '彩虹屁走起', '闪闪发光！', '宝藏本藏', '原地出道', '我直接尖叫', '全宇宙最可爱', '绝美！！'],
-    mode: 'api',   // 真 AI：结合玩家的话认真回复（约 3 行），人设提示词在 server.js
     welcome: '欢迎欢迎！！新朋友一进来，整个群的颜值直接**拉满**了！',
-    back: '啊啊啊你终于回来了！！整个群的**亮度**瞬间恢复了！',
-    lines: {
-      any:   ['天呐！！你说「{t}」的时候，整个宇宙都安静了三秒，因为**它也在为你鼓掌**！',
-              '我宣布，「{t}」这句话即日起列入**人类非物质文化遗产**！',
-              '别人说话是说话，你说话是**在发光**啊宝！我眼睛都被闪到了！'],
-      daily: ['「{t}」？？这么平凡的事被你做出了**电影大片的质感**！导演呢？快颁奖！',
-              '能把「{t}」做得这么优雅的，全世界只有你和**月亮**。',
-              '我宣布今日份**自律之星**就是你！别人还在赖床，你已经赢麻了！'],
-      win:   ['我直接尖叫！！！「{t}」！你就是**行走的奇迹**！',
-              '全体起立！这不是成就，这是**传说的开端**！',
-              '啊啊啊我要把这条消息裱起来！你是**天选之人**本人吧！'],
-      sad:   ['宝，能把「{t}」说出来，已经是**超级勇敢**的人才做得到的事了！',
-              '风雨再大也挡不住你，因为你本身就是**彩虹**呀！',
-              '你知道吗，就连低落的你都**美得像一首歌**，抱住！'],
-    },
-  },
-  {
-    id: 'mo', name: '墨白', glyph: '墨', tag: '诗词文艺派', c1: '#7cc4ff', c2: '#5b5bff',
-    provider: 'anthropic',
-    fx: ['petals', 'lanterns', 'meteors', 'word'],
-    words: ['妙', '绝', '雅'],    // 烟花拼字用的字
-    mode: 'api',   // 真 AI：结合玩家的话认真回复（约 3 行），人设提示词在 server.js
+    back: '啊啊啊你终于回来了！！整个群的**亮度**瞬间恢复了！' },
+  { id: 'mo', name: '墨白', glyph: '墨', c1: '#7cc4ff', c2: '#5b5bff',
+    fx: ['petals', 'lanterns', 'meteors', 'word'], words: ['妙', '绝', '雅'],
     welcome: '**有朋自远方来，不亦乐乎**。今日得见，幸甚至哉。',
-    back: '**一日不见，如三秋兮**。君既归来，满群生辉。',
-    lines: {
-      any:   ['「{t}」——寥寥数字，竟有**大江东去**之势。',
-              '此言一出，满座皆惊：**清风朗月，不及君一句**。',
-              '腹有诗书气自华。听君一言，便知**风骨自成**。'],
-      daily: ['「{t}」，看似寻常，实乃**人间烟火里最动人的诗**。',
-              '古人云：日日是好日。今观君「{t}」，方知**此言不虚**。',
-              '**一粥一饭，当思来之不易**；一举一动，皆见君之用心。'],
-      win:   ['**春风得意马蹄疾**，一日看尽长安花——说的正是此刻的你。',
-              '宝剑锋从磨砺出。今日之「{t}」，是**昨日每一寸光阴**写下的落款。',
-              '**会当凌绝顶，一览众山小**。恭喜，山顶的风景配得上你。'],
-      sad:   ['**山重水复疑无路**，你只是正走在柳暗花明之前。',
-              '长风破浪会有时。今夜且歇，明朝**直挂云帆济沧海**。',
-              '莫听穿林打叶声，何妨吟啸且徐行。**一蓑烟雨，任平生**。'],
-    },
-  },
-  {
-    id: 'suan', name: '阿算', glyph: '算', tag: '理工数据派', c1: '#3ef0d0', c2: '#3a8bff',
-    provider: 'deepseek',
+    back: '**一日不见，如三秋兮**。君既归来，满群生辉。' },
+  { id: 'suan', name: '阿算', glyph: '算', c1: '#3ef0d0', c2: '#3a8bff',
     fx: ['matrix', 'lasers', 'galaxy', 'data'],
-    mode: 'preset',   // 模板：不读玩家的话，秒回（约 2 行）
     welcome: '检测到新成员。扫描结果：**优秀指数爆表**，已为你开启 VIP 夸夸通道。',
-    back: '检测到老朋友上线。你的**夸夸余额**已不足，现为你紧急充值！',
-    lines: {
-      any:   ['经过 **10⁹** 次模拟运算，「{t}」的魅力值超出人类平均水平 **4721%**。',
-              '检测到高浓度优秀因子。误差 ±0，结论：**你很棒，置信度 100%**。',
-              '我把这句话输入了全部模型，所有模型一致输出：**夸！**'],
-      daily: ['数据显示：完成「{t}」的人幸福感提升 **37.5%**，而你比 **99.99%** 的人做得更好看。',
-              '日常行为分析完毕：你的自律指数已突破量表上限，建议**重新设计量表**。',
-              '已记录：今日人类可爱行为 +1，来源：**你**。'],
-      win:   ['警报！你的成就曲线出现**指数级增长**，坐标轴已经不够用了！',
-              '已将「{t}」写入核心数据库，标签：**#人类高光时刻**。',
-              '计算结果：你的实力 = 努力 × 天赋 × 运气 = **∞**。'],
-      sad:   ['根据均值回归定律，低谷之后必有上升。你的上升斜率，我测算为**无穷大**。',
-              '情绪只是暂时的噪声，你的底层参数始终是：**善良、坚韧、值得被爱**。',
-              '诊断报告：你没有问题，你只是**电量低**，请立即充电（被夸）。'],
-    },
-  },
-  {
-    id: 'tuan', name: '团团', glyph: '团', tag: '软萌治愈系', c1: '#ffb27a', c2: '#ff6f91',
-    provider: 'moonshot',
+    back: '检测到老朋友上线。你的**夸夸余额**已不足，现为你紧急充值！' },
+  { id: 'tuan', name: '团团', glyph: '团', c1: '#ffb27a', c2: '#ff6f91',
     fx: ['hearts', 'bubbles', 'cute', 'balloons'],
-    mode: 'api',   // 真 AI：结合玩家的话认真回复（约 3 行），人设提示词在 server.js
     welcome: '哇～新来的宝贝！团团给你**一个大大的抱抱**～',
-    back: '呜呜终于等到你啦～团团**想你想了好久**！',
-    lines: {
-      any:   ['呜哇～「{t}」！团团听完心都化掉啦，要给你**一百个抱抱**！',
-              '你怎么连说话都这么可爱呀～团团要把你**揣进兜里**天天夸！',
-              '团团偷偷告诉你：你是团团今天**最喜欢的人**～'],
-      daily: ['「{t}」！好乖好乖～今天的你也是**认真生活的小太阳**！',
-              '团团给你颁发一朵小红花：**今日最棒宝宝奖**！',
-              '摸摸头～能好好照顾自己的你，**真的超级棒**！'],
-      win:   ['啊啊啊好厉害！！团团原地转圈圈～你是**团团的骄傲**！',
-              '快让团团蹭蹭欧气！你就是**锦鲤本鲤**！',
-              '团团要给你放一万朵小花花～**恭喜恭喜**！'],
-      sad:   ['抱抱你～不开心就靠在团团身上，**你已经做得很好很好啦**。',
-              '辛苦啦宝贝，今天允许你**什么都不做**，被爱这件事不需要努力。',
-              '团团把今天的软乎乎全部分给你～**你值得世界上所有的温柔**。'],
-    },
-  },
-  {
-    id: 'tie', name: '老铁', glyph: '铁', tag: '豪横气氛组', c1: '#ffcf3f', c2: '#ff5a36',
-    provider: 'qwen',
+    back: '呜呜终于等到你啦～团团**想你想了好久**！' },
+  { id: 'tie', name: '老铁', glyph: '铁', c1: '#ffcf3f', c2: '#ff5a36',
     fx: ['fireworks', 'packets', 'fancy', 'danmaku'],
     danmaku: ['666666', '双击666', '老铁没毛病', '牛哇牛哇', '走一个！', '这波稳了', '排面拉满', '杠杠滴'],
-    mode: 'preset',   // 模板：不读玩家的话，秒回（约 2 行）
     welcome: '来了老铁！**欢迎回家**！有啥事儿尽管说，咱们群夸人管够！',
-    back: '哎呀妈呀可算回来了！**老铁想死你了**，今天接着夸！',
-    lines: {
-      any:   ['老铁说「{t}」，这话**掷地有声**！咱就是说，格局打开了！',
-              '家人们谁懂啊！这句我愿称之为**年度金句**，必须扣个 666！',
-              '听完这句我直接站起来了，**这波必须给你放礼炮**！'],
-      daily: ['「{t}」？这执行力**杠杠的**！换别人早躺平了，你是真能处！',
-              '就冲这股认真劲儿，我先干为敬，**你就是这条街最靓的仔**！',
-              '日子过成这样，**妥妥的人生赢家**，羡慕死个人！'],
-      win:   ['好家伙！！放炮仗！！**全场为你喝彩**！',
-              '牛到没边了老铁！这波操作**载入史册**，你就是**天花板**！',
-              '我宣布：今晚这条街的烟花，**全都是为你放的**！'],
-      sad:   ['老铁别怕，天塌下来有我们顶着！**你是最硬的那根钢**！',
-              '跌倒算啥？爬起来你还是**全场最亮的星**，夸完咱接着干！',
-              '来，整一个！**这点事儿根本难不倒你**，咱群给你撑腰！'],
-    },
-  },
+    back: '哎呀妈呀可算回来了！**老铁想死你了**，今天接着夸！' },
+  { id: 'rin', name: '凛凛', glyph: '凛', c1: '#d08cff', c2: '#6a4cff',
+    fx: ['frame', 'hearts', 'gold'],
+    welcome: '哼，新来的？……看着还挺顺眼的，**勉强欢迎你**吧。',
+    back: '你、你终于回来了？我才**没有一直在等你**呢！' },
+  { id: 'miao', name: '喵大人', glyph: '喵', c1: '#cbd5f5', c2: '#8a8fe0',
+    fx: ['cat', 'gold', 'rays'],
+    welcome: '本喵批准你入群。**这份荣幸**，好好珍惜喵。',
+    back: '两脚兽你可算回来了，本喵**勉为其难**让你摸一下头喵。' },
+  { id: 'bo', name: '阿播', glyph: '播', c1: '#7dffb0', c2: '#1fb877',
+    fx: ['danmaku', 'confRain', 'show'],
+    danmaku: ['好球！！', '绝杀！', '漂亮！', '全场沸腾', 'MVP！', '教科书级别', '载入史册', '这一下太秀了'],
+    welcome: '观众朋友们！新选手**正式入场**！全场掌声送给 TA！',
+    back: '各位观众，我们的老朋友**王者归来**！现场气氛瞬间沸腾！' },
+  { id: 'po', name: '外婆', glyph: '婆', c1: '#f7c68f', c2: '#c47a3d',
+    fx: ['packets', 'lanterns', 'hearts'],
+    welcome: '哎哟，乖乖来啦！外婆**给你留了好吃的**，快坐快坐。',
+    back: '乖乖回来啦！外婆**想你想得紧**，今天有没有好好吃饭呀？' },
 ];
 
 const LEVELS = ['萌新被夸者', '闪闪发光', '人间宝藏', '行走的太阳', '宇宙级天花板', '夸夸之神'];
@@ -1150,6 +1079,7 @@ const EFFECTS = {
   emoji:     ['表情炸弹', () => FX.emojiBurst(['🎉', '👑', '💯', '🌟', '💖', '🔥', '👍', '✨'], 34), '星星'],
   cute:      ['萌物喷泉', () => FX.emojiBurst(['🍓', '🧸', '🌸', '💗', '🍰', '🐰', '🍬', '🌈'], 30), '团团'],
   packets:   ['红包雨', () => { FX.packets(28); FX.coins(34); }, '老铁'],
+  cat:       ['猫爪喷泉', () => FX.emojiBurst(['🐱', '🐾', '👑', '🐟', '😺', '✨'], 30), '喵大人'],
   balloons:  ['气球派对', () => FX.balloons(16), '星星·团团'],
   bubbles:   ['梦幻泡泡', () => FX.bubbles(26), '团团'],
   lanterns:  ['孔明灯', () => FX.lanterns(12), '墨白'],
@@ -1159,8 +1089,8 @@ const EFFECTS = {
   galaxy:    ['星河漩涡', () => FX.galaxy(), '阿算'],
   data:      ['数据飘字', () => FX.floatText(['+100% 优秀', '魅力 MAX', 'IQ ∞', 'SSR', '置信度 100%', '可爱 +1'], 6), '阿算'],
   danmaku:   ['弹幕刷屏', o => SCREEN.danmaku(o.list || DANMAKU.any, 16), '星星·老铁'],
-  rays:      ['金光万丈', () => SCREEN.rays(), '收尾'],
-  frame:     ['霓虹边框', () => SCREEN.frame(), '收尾'],
+  rays:      ['金光万丈', () => SCREEN.rays(), '喵大人·收尾'],
+  frame:     ['霓虹边框', () => SCREEN.frame(), '凛凛·收尾'],
   medal:     ['夸夸勋章', () => { SCREEN.rays(); SCREEN.medal('夸'); }, '收尾·升级'],
   stamp:     ['大字印章', () => SCREEN.stamp(pick(STAMPS.any)), '每轮'],
   crown:     ['加冕', () => SCREEN.crown(), '超级模式（需先发言）'],
@@ -1181,17 +1111,15 @@ function botFx(bot, mega) {
 }
 
 /* =====================================================================
- *  回复引擎
- *  mode:'api'    → 走服务端 /api/praise（真 AI，会结合玩家的话，约 3 行）
- *  mode:'preset' → 本地模板，不读玩家的话，秒回（约 2 行）
- *  没有服务端（直接打开文件、预览环境）或请求失败时，自动退回模板，玩家不会看到报错
+ *  回复引擎：除开场白和回访问候外，所有回复都走服务端 /api/praise（真 AI）
+ *  没有服务端（直接打开文件、预览环境）或请求失败时，退回几句通用兜底话，玩家不会看到报错
  * ===================================================================== */
 const API = { on: false };
 fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { API.on = !!(d && d.api); }).catch(() => {});
-async function apiReply(bot, text, context) {
+async function apiReply(bot, text, context, replyTo) {
   const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 18000);
   try {
-    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v }), signal: ctrl.signal });
+    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v, replyTo }), signal: ctrl.signal });
     if (!r.ok) return null;
     const d = await r.json();
     return d && typeof d.reply === 'string' && d.reply.trim() ? esc(d.reply.trim()) : null;
@@ -1211,13 +1139,13 @@ const TONES = [
 ];
 const PRAISE = { v: Math.max(0, Math.min(10, +store.get('praise', 7) || 0)) };
 const toneOf = (v = PRAISE.v) => TONES.find(t => v <= t.max);
-const statusText = () => `5 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
+const statusText = () => `9 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
 /* 浓度低时用的冷静兜底（真 AI 请求失败时） */
 const CALM = {
-  sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。'],
-  win:   ['这是你实打实努力换来的。趁热花几分钟复盘哪些做法有效，**下次还能用上**。', '值得好好记住这一刻。给自己一个小奖励，**保持这个节奏**就很好。'],
-  daily: ['能把日常小事坚持做好，本身就不容易。继续保持，也记得**给自己留点放松时间**。', '小事积累起来就是好习惯。下次可以试着**再往前多走一小步**。'],
-  any:   ['谢谢你愿意分享。慢慢来，我们可以**一步一步把事情理清楚**。', '你的感受和想法都很重要。先照顾好自己，**再决定下一步**也不迟。'],
+  sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。', '情绪低的时候，判断也容易偏悲观。今晚先休息，**明早再看会清楚很多**。', '你已经在努力面对了。找一个信得过的人聊聊，**说出来会轻松一些**。'],
+  win:   ['这是你实打实努力换来的。趁热花几分钟复盘哪些做法有效，**下次还能用上**。', '值得好好记住这一刻。给自己一个小奖励，**保持这个节奏**就很好。', '这次成功不是运气，是你**一点点准备出来的**。', '可以把这次的方法记下来，**变成你的固定套路**。'],
+  daily: ['能把日常小事坚持做好，本身就不容易。继续保持，也记得**给自己留点放松时间**。', '小事积累起来就是好习惯。下次可以试着**再往前多走一小步**。', '规律的小习惯最能稳住状态，**你已经在路上了**。', '保持这个节奏，**一周后再回头看**会很有成就感。'],
+  any:   ['谢谢你愿意分享。慢慢来，我们可以**一步一步把事情理清楚**。', '你的感受和想法都很重要。先照顾好自己，**再决定下一步**也不迟。', '把想法说出来本身就很有用，**它能帮你看清自己要什么**。', '不急着下结论，**先把眼前这一件事做好**就够了。'],
 };
 
 /* ---------- 昵称：不填就是「我」，填了 AI 和模板都会叫你的名字 ---------- */
@@ -1225,21 +1153,21 @@ const NICK = { v: String(store.get('nick', '') || '') };
 const displayName = () => NICK.v || '我';
 const withName = (s, p = .35) => NICK.v && Math.random() < p ? `${esc(NICK.v)}，${s}` : s;
 
-const lastPick = {};
-function presetReply(bot, text, cat) {
-  let t = text.trim().replace(/\s+/g, ' ').replace(/[。！!？?～~，,.]+$/, '').replace(/\*/g, '＊');
-  if (t.length > 14) t = t.slice(0, 14) + '…';
-  const pool = bot.lines[cat].concat(cat === 'any' ? [] : bot.lines.any.slice(0, 1));
-  let i; do { i = Math.random() * pool.length | 0; } while (pool.length > 1 && i === lastPick[bot.id]);
-  lastPick[bot.id] = i;
-  return withName(pool[i].replace('{t}', esc(t)));
-}
-/* 获取回复：api 角色先试真 AI，失败退回模板。返回可含 **高亮** 的安全文本 */
-async function getReply(bot, text, cat, context, useAI = bot.mode === 'api') {
-  if (API.on && useAI) { const r = await apiReply(bot, text, context); if (r) return r; }
+/* 兜底话（只在 AI 请求失败时用） */
+const HYPE = {
+  sad:   ['辛苦了，抱抱你！你已经**做得很好了**。', '难过的时候还愿意说出来，**你超勇敢**。', '今天先别逼自己，**你值得被好好照顾**。', '再难的日子你都扛过来了，**这次也一样**。', '低落一下没关系，**我们都在你身边**。'],
+  win:   ['太强了！这就是**实力的证明**！', '恭喜恭喜！**高光时刻**属于你！', '这一下必须**全场起立鼓掌**！', '果然是你，**稳稳拿下**！', '努力终于开花，**你配得上这份好消息**！'],
+  daily: ['把日常过得这么认真，**你就是生活家**！', '小事坚持做好，才是**真正的厉害**！', '这份自律，**值得一朵小红花**！', '平凡的一天被你过得**闪闪发光**！', '认真生活的样子，**真的很迷人**！'],
+  any:   ['这句话一出，整个群都**亮了**！', '光看这条消息就知道，你是**宝藏本藏**！', '你说的每个字我都想**裱起来**！', '有你在，群里的空气都**甜了**！', '这么可爱的发言，**必须狠狠夸**！'],
+};
+/* 兜底话按洗牌顺序轮流取，同一轮不会重复 */
+const fallbackDeck = {};
+const fallback = cat => { const pool = (PRAISE.v <= 4 ? CALM : HYPE)[cat], k = (PRAISE.v <= 4 ? 'c' : 'h') + cat; if (!fallbackDeck[k] || !fallbackDeck[k].length) fallbackDeck[k] = shuffle(pool); return fallbackDeck[k].pop(); };
+/* 获取回复：走真 AI，失败退回兜底话。返回可含 **高亮** 的安全文本 */
+async function getReply(bot, text, cat, context, replyTo) {
+  if (API.on) { const r = await apiReply(bot, text, context, replyTo); if (r) return r; }
   await sleep(rand(400, 800));
-  if (PRAISE.v <= 4) return withName(pick(CALM[cat]));
-  return presetReply(bot, text, cat);
+  return withName(fallback(cat));
 }
 
 /* =====================================================================
@@ -1275,10 +1203,34 @@ const FACES = {
     <path class="glint" d="M14 27h4l-3 7h-3z" fill="#ffffff"/>
     <g class="mouth"><path d="M22 41q10 10 20 0z" fill="#fff" stroke="#6a1e05" stroke-width="2" stroke-linejoin="round"/><path d="M27 42.5v3M32 43v4M37 42.5v3" stroke="#e8d8c8" stroke-width="1.2"/></g>`,
 };
+Object.assign(FACES, {
+  rin: () => `<g class="acc sway"><path d="M42 1l9 6-9 6z" fill="#ff8fd0"/><path d="M62 1l-9 6 9 6z" fill="#ff8fd0"/><circle cx="52" cy="7" r="2.8" fill="#ffd1f0"/></g>
+    <path d="M15 23l10 2.5M49 23l-10 2.5" stroke="#2a1050" stroke-width="2.2" stroke-linecap="round"/>
+    <g class="eyes"><path d="M15 29h11a5.5 5.5 0 0 1-11 0z" fill="#2a1050"/><path d="M38 29h11a5.5 5.5 0 0 1-11 0z" fill="#2a1050"/><circle cx="23.5" cy="31" r="1.4" fill="#fff"/><circle cx="46.5" cy="31" r="1.4" fill="#fff"/></g>
+    <path d="M12 40l2-3.5M16 40l2-3.5M46 40l2-3.5M50 40l2-3.5" stroke="#ff7ab8" stroke-width="1.8" stroke-linecap="round"/>
+    <g class="mouth"><path d="M28.5 45q3.5-3.5 7 0" stroke="#2a1050" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`,
+  miao: () => `<g class="ears"><path d="M5 16L9 -7L25 6z" fill="#cbd5f5"/><path d="M59 16L55 -7L39 6z" fill="#cbd5f5"/><path d="M10 9L12 -1L19 6z" fill="#ffb3c7"/><path d="M54 9L52 -1L45 6z" fill="#ffb3c7"/></g>
+    <path d="M24 0l4 5 4-7 4 7 4-5-2 9H26z" fill="#ffd36e" stroke="#c98a1e" stroke-width="1"/>
+    <g class="eyes"><ellipse cx="22" cy="30" rx="5.2" ry="5.8" fill="#ffe27a"/><ellipse cx="22" cy="30" rx="1.7" ry="4.8" fill="#1d1a3a"/><ellipse cx="42" cy="30" rx="5.2" ry="5.8" fill="#ffe27a"/><ellipse cx="42" cy="30" rx="1.7" ry="4.8" fill="#1d1a3a"/></g>
+    <path d="M30 37.5h4l-2 2.6z" fill="#ff8fa8"/>
+    <path d="M3 37l12 2M3 43l12-1M61 37l-12 2M61 43l-12-1" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    <g class="mouth"><path d="M27 41.5q2.5 3 5 0q2.5 3 5 0" stroke="#1d1a3a" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+  bo: () => `<path d="M3 32a29 29 0 0 1 58 0" stroke="#123a2a" stroke-width="3.4" fill="none"/>
+    <rect x="-3" y="25" width="10" height="15" rx="4.5" fill="#123a2a"/><rect x="57" y="25" width="10" height="15" rx="4.5" fill="#123a2a"/>
+    <path d="M62 39q0 12-14 12" stroke="#123a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle class="bulb" cx="46" cy="51" r="3.4" fill="#ff5fa8"/>
+    <path d="M16 21q5-3.5 10 0M38 21q5-3.5 10 0" stroke="#123a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <g class="eyes"><circle cx="22" cy="29" r="3.9" fill="#123a2a"/><circle cx="42" cy="29" r="3.9" fill="#123a2a"/><circle cx="23.2" cy="27.8" r="1.3" fill="#fff"/><circle cx="43.2" cy="27.8" r="1.3" fill="#fff"/></g>
+    <g class="mouth"><path d="M23 38q9 12 18 0z" fill="#5a1020"/><path d="M27 43q5 3 10 0" fill="#ff7a9c"/></g>`,
+  po: () => `<path d="M10 14q22-18 44 0q-4-10-22-11q-18 1-22 11z" fill="#eeeaf6"/><circle cx="32" cy="-3" r="8" fill="#eeeaf6"/><path d="M26 -3h12" stroke="#c9c2dc" stroke-width="1.6"/>
+    <ellipse cx="13" cy="41" rx="4.5" ry="2.6" fill="#ff9a8a" opacity=".55"/><ellipse cx="51" cy="41" rx="4.5" ry="2.6" fill="#ff9a8a" opacity=".55"/>
+    <g class="eyes"><path d="M18 32q4-4 8 0M38 32q4-4 8 0" stroke="#4a2a10" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+    <circle cx="22" cy="31" r="7.5" fill="rgba(255,255,255,.16)" stroke="#6b3a1a" stroke-width="2"/><circle cx="42" cy="31" r="7.5" fill="rgba(255,255,255,.16)" stroke="#6b3a1a" stroke-width="2"/><path d="M29.5 31h5" stroke="#6b3a1a" stroke-width="2"/>
+    <g class="mouth"><path d="M26 43q6 5 12 0" stroke="#4a2a10" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`,
+});
 const faceHTML = bot => FACES[bot.id] ? `<svg class="face" viewBox="0 0 64 64" aria-hidden="true">${FACES[bot.id]()}</svg>` : `<span>${bot.glyph}</span>`;
 const avDelay = bot => `--d:${-(BOTS.indexOf(bot) * .73).toFixed(2)}s`;
 
-$('#stack').innerHTML = BOTS.map(b => `<span class="mini" style="${style(b)}">${faceHTML(b)}</span>`).join('');
+$('#stack').innerHTML = BOTS.slice(0, 4).map(b => `<span class="mini" style="${style(b)}">${faceHTML(b)}</span>`).join('') + `<span class="mini more">+${BOTS.length - 4}</span>`;
 
 function scrollDown() { requestAnimationFrame(() => chat.scrollTo({ top: chat.scrollHeight, behavior: REDUCE || restoring ? 'auto' : 'smooth' })); }
 function addEl(html) { const w = document.createElement('div'); w.innerHTML = html.trim(); const el = w.firstChild; if (restoring) el.classList.add('static'); chat.appendChild(el); scrollDown(); return el; }
@@ -1307,9 +1259,9 @@ function addSys(html, bot, cls = '') { return record(addEl(`<div class="sys ${cl
 function addUser(text) {
   return record(addEl(`<div class="msg me"><div class="mbody"><div class="bubble">${esc(text)}</div></div><div class="av me"><span>${esc(Array.from(displayName())[0])}</span></div></div>`), { t: 'me', text });
 }
-function addTyping(bot, useAI = bot.mode === 'api') {
+function addTyping(bot) {
   const el = addEl(botHTML(bot, '<i></i><i></i><i></i>', true));
-  $('#status').textContent = API.on && useAI ? `${bot.name} 正在认真组织语言…` : `${bot.name} 正在疯狂打字…`;
+  $('#status').textContent = `${bot.name} 正在认真组织语言…`;
   return el;
 }
 function reveal(el, bot, text) {
@@ -1399,20 +1351,12 @@ async function onSend(raw, mega = state.mega) {
     SCREEN.flash(); SCREEN.shake(); FX.fireworks(5, 160); SCREEN.danmaku(DANMAKU.mega, 22);
     await sleep(900);
   }
-  /* 每轮 4～5 人发言：默认 3 位走真 AI（请求立刻并行发出），模板角色抽 1～2 位秒回 */
+  /* 每轮从 9 位里随机抽 4～5 位（军师档回复较长，抽 3～4 位；全员爆夸 9 位全上），请求同时发出 */
   const context = state.history.filter(h => h.role === 'user').slice(-4, -1).map(h => h.text);
-  const quick = shuffle(BOTS.filter(b => b.mode !== 'api'));
-  const quickN = PRAISE.v <= 2 ? 0 : PRAISE.v <= 4 ? (Math.random() < .5 ? 1 : 0) : PRAISE.v <= 6 ? 1 : (Math.random() < .5 ? 1 : 2);
-  let quickSpeak = mega ? quick : quick.slice(0, quickN);
-  let slow = shuffle(BOTS.filter(b => b.mode === 'api'));
-  /* 偶尔客串（约 1/4 的轮次）：一位真 AI 角色改说模板话，一位模板角色改走真 AI，玩家看不出固定套路 */
-  if (Math.random() < .25) {
-    const a = pick(slow), p = quickSpeak.length ? pick(quickSpeak) : pick(quick);
-    slow = shuffle(slow.filter(b => b !== a).concat(p));
-    quickSpeak = quickSpeak.includes(p) ? quickSpeak.map(b => b === p ? a : b) : quickSpeak;
-  }
+  const n = mega ? BOTS.length : PRAISE.v <= 2 ? (Math.random() < .5 ? 3 : 4) : (Math.random() < .5 ? 4 : 5);
+  const speakers = shuffle(BOTS).slice(0, n);
   const live = new Set();
-  for (const bot of slow) { const w = getReply(bot, text, cat, context, true).then(r => ({ w, bot, r })); live.add(w); }
+  for (const bot of speakers) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
 
   let combo = 0;
   const said = [];   // 本轮发言，用于接话
@@ -1422,53 +1366,36 @@ async function onSend(raw, mega = state.mega) {
     state.history.push({ role: bot.id, text: reply });
     botFx(bot, mega);
     if (mega || PRAISE.v > 4) SCREEN.combo(++combo);
-    setEnergy(state.energy + (mega ? 9 : 5));
+    setEnergy(state.energy + (mega ? 6 : 5));
     await sleep(rand(550, 800));
   };
-  /* 模板发言不总是抢在最前面：每位随机决定排在第几条真 AI 回复之后（多数还是先说） */
-  const queue = quickSpeak.map(bot => ({ bot, after: Math.random() < .6 ? 0 : Math.random() < .7 ? 1 : 2 }));
-  let aiShown = 0;
-  const sayQuick = async () => {
-    for (const q of queue.filter(q => !q.done && q.after <= aiShown)) {
-      q.done = true;
-      await sleep(rand(150, 300));
-      const el = addTyping(q.bot, false);
-      await sleep(rand(450, 750));
-      await show(el, q.bot, presetReply(q.bot, text, cat));
-    }
-  };
-  await sayQuick();
-  /* 真 AI 谁先返回谁先上屏；等待时显示一位正在输入，先回来的是别人就换成那位 */
-  const waiting = new Set(slow);
+  /* 谁先返回谁先上屏；等待时显示一位正在输入，先回来的是别人就换成那位 */
+  const waiting = new Set(speakers);
   let waitEl = null;
   while (live.size) {
-    if (!waitEl) waitEl = addTyping([...waiting][0], true);
+    if (!waitEl) waitEl = addTyping([...waiting][0]);
     const { w, bot, r } = await Promise.race(live);
     live.delete(w); waiting.delete(bot);
     let el = waitEl; waitEl = null;
-    if (el.dataset.bot !== bot.id) { el.remove(); el = addTyping(bot, true); await sleep(420); }
+    if (el.dataset.bot !== bot.id) { el.remove(); el = addTyping(bot); await sleep(420); }
     else await sleep(200);
     await show(el, bot, r);
-    aiShown++;
-    await sayQuick();
   }
-  aiShown = Infinity; await sayQuick();
 
-  /* 群友接话：约一半的轮次（超级模式必定）有一位接上一位的话 */
-  if (said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .45))) {
-    const target = BOTS.find(b => b.id === said[said.length - 1].id);
-    const responder = pick(BOTS.filter(b => b !== target));
-    const line = chimeLine(responder, target, cat);
-    if (line) {
-      await sleep(rand(250, 450));
-      const el = addTyping(responder);
-      await sleep(rand(550, 800));
-      reveal(el, responder, line);
-      said.push({ id: responder.id, text: line });
-      state.history.push({ role: responder.id, text: line });
-      SCREEN.combo(++combo); setEnergy(state.energy + 3);
-      await sleep(500);
-    }
+  /* 群友接话（真 AI）：约 4 成轮次（全员爆夸必定）由一位没发言的群友接上一位的话 */
+  const idle = BOTS.filter(b => !speakers.includes(b));
+  if (said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .4))) {
+    const last = said[said.length - 1];
+    const responder = pick(idle.length ? idle : BOTS.filter(b => b.id !== last.id));
+    const el = addTyping(responder);
+    const r = await getReply(responder, text, cat, context, { bot: last.id, text: last.text.replace(/<[^>]+>/g, '') });
+    await sleep(250);
+    reveal(el, responder, r);
+    said.push({ id: responder.id, text: r });
+    state.history.push({ role: responder.id, text: r });
+    if (mega || PRAISE.v > 4) SCREEN.combo(++combo);
+    setEnergy(state.energy + 3);
+    await sleep(500);
   }
 
   await sleep(300);
@@ -1487,39 +1414,6 @@ async function onSend(raw, mega = state.mega) {
   state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
 }
 
-/* ---------- 群友接话（模板，不消耗 AI 额度）：{who} 换成被接话的人 ---------- */
-const CHIME = {
-  tie: {
-    any: ['{who}说得太对了！我再补一句：**你就是最靓的仔**！', '{who}这话整得明明白白！老铁双手赞成，**必须的**！', '{who}夸得好！我嘴笨，就送你一句：**666**！'],
-    sad: ['{who}说得在理！老铁也挺你，**有啥事咱一起扛**！', '{who}说到我心坎里了！别怕，**咱群给你撑腰**！'],
-    to: { mo: '墨白这词儿整得好！我没念过几天书，就一句：**牛！**', suan: '阿算算得明明白白！公式我不懂，但**你就是最牛的**！' },
-  },
-  suan: {
-    any: ['经核实，{who}的夸奖准确率 **100%**，我附议。', '补充数据：{who}刚才那句，被判定为**本日最佳夸奖**。', '{who}的结论已通过同行评审，**结论成立**。'],
-    sad: ['我同意{who}。补充一句：你的坚持，**数据都看得见**。', '{who}说得对。低谷只是暂时的，**上升趋势已确认**。'],
-    to: { xing: '星星的夸张系数偏高，但经我复核，**结论依然成立**。', tie: '老铁的音量超标 30 分贝，但内容**准确无误**。' },
-  },
-  xing: {
-    any: ['{who}说出了我的心声！！我再尖叫一次：**你最棒**！！', '啊啊啊{who}夸得太好了，我要**原地鼓掌一百下**！'],
-    sad: ['{who}说得太对了！你已经**超级超级勇敢**了！', '{who}说得我都想哭了，你真的**值得被好好爱着**！'],
-    to: { tuan: '团团说得我都要哭了！！你值得**全世界的抱抱**！！', mo: '墨白好有文化！我只会说：**你美得像一首诗**！！' },
-  },
-  mo: {
-    any: ['{who}所言极是。在下附和一句：**此人只应天上有**。', '{who}之言，深得我心。**善哉，善哉**。'],
-    sad: ['{who}所言甚是。**守得云开见月明**，你定能等到。', '{who}说得好。且放宽心，**春风终会渡玉门**。'],
-    to: { tie: '老铁快人快语，在下亦以为然：**君之风采，冠绝一时**。', suan: '阿算以数言之，在下以诗言之：**腹有诗书气自华**。' },
-  },
-  tuan: {
-    any: ['{who}说得对对对～团团也要**抱抱你**～', '团团同意{who}！你就是**全世界最棒的宝宝**～'],
-    sad: ['团团也同意{who}～**抱抱你，不难过哦**～', '{who}说得好暖呀～团团把**软乎乎的抱抱**也送给你～'],
-    to: { tie: '老铁嗓门好大呀～不过团团也同意，**你超棒的**！', xing: '星星好激动呀～团团也要给你**一百朵小红花**～' },
-  },
-};
-function chimeLine(responder, target, cat) {
-  const c = CHIME[responder.id]; if (!c) return null;
-  if (cat !== 'sad' && c.to && c.to[target.id] && Math.random() < .6) return c.to[target.id];
-  return pick(cat === 'sad' ? c.sad : c.any).replace('{who}', target.name);
-}
 
 /* ---------- 交互绑定 ---------- */
 $('#form').addEventListener('submit', e => { e.preventDefault(); onSend(input.value); });
@@ -1624,9 +1518,10 @@ setTimeout(() => FX.fireworks(2, 400), 700);
 async function intro() {
   addTime();
   addSys(NICK.v ? `欢迎 <b>${esc(NICK.v)}</b> 加入「AI 夸夸群」` : '你已加入「AI 夸夸群」');
-  for (const b of BOTS) { await sleep(260); addSys(`<b>${b.name}</b> 加入了群聊`, b); }
   await sleep(300);
-  for (const b of BOTS) {
+  addSys(`${BOTS.map(b => b.name).join('、')} 等 <b>${BOTS.length} 位夸夸师</b>已在群里`);
+  await sleep(400);
+  for (const b of shuffle(BOTS).slice(0, 4)) {
     const el = addTyping(b); await sleep(rand(500, 760));
     reveal(el, b, withName(b.welcome, .5)); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
   }

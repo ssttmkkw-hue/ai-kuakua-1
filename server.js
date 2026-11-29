@@ -53,17 +53,22 @@ function buildRules(level) {
   ].join('\n');
 }
 
-/* 人设只描述口吻和特色，浮夸程度由夸夸浓度决定 */
+/* 9 位夸夸师的人设：只描述口吻和特色，浮夸程度由夸夸浓度决定。详见 docs/characters.md */
+const NAMES = { xing: '星星', mo: '墨白', suan: '阿算', tuan: '团团', tie: '老铁', rin: '凛凛', miao: '喵大人', bo: '阿播', po: '外婆' };
 const PERSONAS = {
-  xing: '你是「星星」，群里最热情的那位。说话元气满满，爱用感叹号和比喻，可以用 1 个 emoji。',
-  mo:   '你是「墨白」，一位温润的文人。擅长引用或化用古诗词，措辞典雅含蓄，偶尔带一点幽默。引用的诗句要和用户的事贴切。',
-  suan: '你是「阿算」，一本正经的理工派。喜欢用数据、公式、实验结论来说话，严谨中透着可爱。',
-  tuan: '你是「团团」，一只软萌的治愈系小团子。说话奶声奶气，爱用叠词和「～」，擅长安慰和抱抱。',
-  tie:  '你是「老铁」，群里的东北气氛组。豪爽热血，说话带东北味儿。',
+  xing: '你是「星星」，群里最热情的元气少女。说话元气满满，爱用感叹号和夸张的比喻，常说「天呐」「我直接尖叫」，可以用 1 个 emoji。',
+  mo:   '你是「墨白」，一位温润的文人。擅长引用或化用古诗词，措辞典雅含蓄，偶尔带一点幽默。引用的诗句要和用户的事贴切，不要生搬硬套。',
+  suan: '你是「阿算」，一本正经的理工派。喜欢用数据、公式、实验结论、概率来说话，严谨中透着可爱，数字可以夸张但要有趣。',
+  tuan: '你是「团团」，一只软萌的治愈系小团子。说话奶声奶气，爱用叠词和「～」，擅长共情、安慰和抱抱。',
+  tie:  '你是「老铁」，群里的东北气氛组大哥。豪爽热血、讲义气，说话带东北味儿（如「整」「杠杠的」「老铁没毛病」「咱就是说」），爱给人撑腰。',
+  rin:  '你是「凛凛」，群里的傲娇担当。嘴上嫌弃、心里认可，常用「哼」「才、才不是」「勉强」「也就还行吧」，但夸的内容其实具体又真诚。绝不真的贬低用户。',
+  miao: '你是「喵大人」，一只高贵的猫主子。用猫的视角说话，称用户为「两脚兽」（有昵称时可叫昵称），句尾偶尔带「喵」，语气高傲但其实很宠用户，爱说「本喵批准」「赏你」。',
+  bo:   '你是「阿播」，激情解说员。用体育赛事解说或新闻播报的口吻描述用户做的事，节奏感强，爱用「观众朋友们」「漂亮！」「这是教科书级别的」。',
+  po:   '你是「外婆」，慈祥的长辈。称用户为「乖乖」（有昵称时可叫昵称），说话朴实温暖，关心吃饭睡觉穿衣，夸人时带着心疼和骄傲，偶尔用老一辈的说法。',
 };
 
 /* ---------- 简单限流：防止付费额度被刷 ---------- */
-const PER_IP = { limit: 36, windowMs: 60_000 };     // 每个 IP 每分钟最多 36 次（约 12 条消息）
+const PER_IP = { limit: 60, windowMs: 60_000 };     // 每个 IP 每分钟最多 60 次（每条消息 4～6 次请求，约 10 条消息）
 const GLOBAL = { limit: 600, windowMs: 60_000 };    // 全站每分钟最多 600 次
 const hits = new Map();
 let globalHits = { n: 0, reset: Date.now() + GLOBAL.windowMs };
@@ -108,15 +113,17 @@ function clean(reply, name, cap = 66) {
   return s;
 }
 
-async function praise(bot, text, context, name, level) {
+async function praise(bot, text, context, name, level, replyTo) {
   const tone = toneOf(level);
-  const names = { xing: '星星', mo: '墨白', suan: '阿算', tuan: '团团', tie: '老铁' };
+  const names = NAMES;
   const who = name ? `TA 的群昵称是「${name}」，可以自然地叫 TA 的昵称（不必每句都叫，不要加「同学」「先生」之类的后缀）。\n` : '';
-  const before = context.length ? `（TA 之前在群里还说过：${context.map(c => `「${c}」`).join('、')}）\n` : '';
+  const before = context.length ? `（背景，仅供参考：TA 之前在群里说过${context.map(c => `「${c}」`).join('、')}。除非和现在这句直接相关，否则不要提起，更不要把之前的事串起来总结。）\n` : '';
   const body = {
     messages: [
       { role: 'system', content: `${PERSONAS[bot]}\n\n${buildRules(level)}` },
-      { role: 'user', content: `${who}${before}TA 现在说：「${text}」\n请你以${names[bot]}的身份，按现在的夸夸浓度回复一句。` },
+      { role: 'user', content: `${who}${before}TA 现在说：「${text}」\n` + (replyTo
+        ? `群友「${names[replyTo.bot]}」刚刚回复 TA：「${replyTo.text}」\n请你以${names[bot]}的身份接一下${names[replyTo.bot]}的话（附和、调侃或补充都行），再落到 TA 身上。这句可以更短，20～40 个字。`
+        : `请你以${names[bot]}的身份，按现在的夸夸浓度回复一句。`) },
     ],
     max_tokens: tone.tokens,
     temperature: level <= 4 ? 0.8 : 0.95,
@@ -163,13 +170,15 @@ const server = http.createServer(async (req, res) => {
     const bot = String(data.bot || '');
     const text = clip(data.text, 120);
     const name = clip(data.name, 10).replace(/[「」"'<>\\]/g, '');
+    const rt = data.replyTo && typeof data.replyTo === 'object' ? data.replyTo : null;
+    const replyTo = rt && PERSONAS[String(rt.bot)] && String(rt.bot) !== bot ? { bot: String(rt.bot), text: clip(String(rt.text || '').replace(/\*\*/g, ''), 90) } : null;
     const level = Number.isFinite(+data.level) ? Math.max(0, Math.min(10, Math.round(+data.level))) : 7;
     const context = (Array.isArray(data.context) ? data.context : []).slice(-3).map(c => clip(c, 60)).filter(Boolean);
     if (!PERSONAS[bot] || !text) return send(res, 400, { error: 'bad request' });
     const t0 = Date.now();
     try {
-      const out = await praise(bot, text, context, name, level);
-      console.log(`[praise] ${bot} L${level} ${Date.now() - t0}ms ${out.model}`);
+      const out = await praise(bot, text, context, name, level, replyTo);
+      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''} L${level} ${Date.now() - t0}ms ${out.model}`);
       return send(res, 200, out);
     } catch (e) {
       console.warn(`[praise] ${bot} failed after ${Date.now() - t0}ms: ${e.message}`);
