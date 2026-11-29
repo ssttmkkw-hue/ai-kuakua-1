@@ -1,0 +1,13 @@
+{
+  "name": "ai-kuakua",
+  "version": "0.3.0",
+  "private": true,
+  "description": "AI 夸夸群：手机竖版群聊，多位 AI 花式夸你",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

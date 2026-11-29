@@ -2,9 +2,21 @@
 
 手机竖版的「AI 夸夸群」网页原型：无论你说什么，群里的几位 AI 都会用不同风格花式夸你，并触发烟花、彩虹、彩带等全屏特效。
 
-- 单文件 `index.html`，无需构建，直接用浏览器打开即可。
-- 当前使用预置回复。成员人设、配色、专属特效、提示词草稿在脚本里的 `BOTS` 配置中。
-- 接入真实 AI：只需改 `getReply()`，示例里调用自己的后端 `POST /api/praise`。API Key 请放在后端，不要写进前端。
+- `index.html`：整个网页（直接用浏览器打开也能玩，此时全部使用模板回复）。
+- `server.js`：服务端，提供网页和 `/api/praise`，替网页调用 AI 接口。只用 Node 18+ 自带模块，无需安装依赖。
+- 成员配置在 `index.html` 的 `BOTS` 里：`mode: 'api'` 走真 AI（结合玩家的话，约 3 行），`mode: 'preset'` 走模板（秒回，约 2 行）。真 AI 的人设提示词在 `server.js` 的 `PERSONAS`。
+- 每轮 4～5 人发言：3 位真 AI（星星、墨白、团团）并行请求、谁先返回谁先上屏；模板角色（阿算、老铁）抽 1～2 位先秒回。接口失败或超时自动退回模板。
+
+## 部署到 Render
+
+1. Render 后台 New → Blueprint，选这个仓库（会读取 `render.yaml`）；或 New → Web Service，Start Command 填 `node server.js`。
+2. 在 Environment 里填写（不要写进代码库）：
+   - `PRAISE_API_URL`：AI 接口地址（阿里云函数计算地址）
+   - `PRAISE_API_TOKEN`：访问令牌，免费额度地址可留空
+   - `PRAISE_API_MODEL`：可选，指定模型
+3. 服务端按 IP 限流（每分钟 36 次请求），防止额度被刷。
+
+本地运行：`PRAISE_API_URL=... node server.js`，打开 http://localhost:3000
 
 ## 特效
 
