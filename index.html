@@ -139,8 +139,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .mbody{min-width:0;max-width:76%;display:flex;flex-direction:column}
 .msg.me .mbody{align-items:flex-end}
 .mname{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-dim);margin:0 0 4px 2px}
-.mname em{font-style:normal;font-size:10.5px;letter-spacing:.04em;padding:1px 7px;border-radius:99px;color:#fff;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--c1) 55%,transparent),color-mix(in srgb,var(--c2) 55%,transparent))}
 .bubble{position:relative;padding:10px 14px;border-radius:6px 18px 18px 18px;font-size:15px;line-height:1.65;word-break:break-word;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 26%,rgba(20,8,40,.6)),rgba(255,255,255,.05));
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px -14px var(--c1)}
@@ -254,7 +252,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #spot{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0,transparent 70px,rgba(5,0,15,.8) 180px)}
 #spot.go{animation:spot 2s ease forwards}
 @keyframes spot{0%{opacity:0}20%,70%{opacity:1}100%{opacity:0}}
-#flash.bolt{background:radial-gradient(circle at 50% 30%,rgba(225,238,255,.95),rgba(120,160,255,.45) 45%,transparent 80%)}
 #combo{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:23%;text-align:right;opacity:0;transition:opacity .35s;font-family:var(--f-display)}
 #combo.on{opacity:1}
 #combo small{display:block;font-size:13px;letter-spacing:.2em;color:#fff;text-shadow:0 0 8px #ff5fa8}
@@ -488,7 +485,7 @@ const BOTS = [
   {
     id: 'tie', name: '老铁', glyph: '铁', tag: '豪横气氛组', c1: '#ffcf3f', c2: '#ff5a36',
     provider: 'qwen',
-    fx: ['fireworks', 'packets', 'lightning', 'danmaku'],
+    fx: ['fireworks', 'packets', 'fancy', 'danmaku'],
     danmaku: ['666666', '双击666', '老铁没毛病', '牛哇牛哇', '走一个！', '这波稳了', '排面拉满', '杠杠滴'],
     mode: 'preset',   // 模板：不读玩家的话，秒回（约 2 行）
     welcome: '来了老铁！**欢迎回家**！有啥事儿尽管说，咱们群夸人管够！',
@@ -575,7 +572,6 @@ const SFX = (() => {
     boom() { if (!ok() || !gate('boom', 140)) return; const t = ac.currentTime; noise(t, .7, 'lowpass', rand(700, 1300), .32); tone(rand(70, 110), t, .35, 'sine', .18, 40); },
     whistle() { if (!ok() || !gate('wh', 380)) return; tone(rand(600, 800), ac.currentTime, .6, 'sine', .022, rand(1900, 2500)); },
     balloon() { if (!ok() || !gate('bl', 70)) return; noise(ac.currentTime, .09, 'highpass', 1400, .3, 1.5); },
-    thunder() { if (!ok()) return; const t = ac.currentTime; noise(t, .14, 'highpass', 2500, .35, 1); noise(t + .03, 1.6, 'lowpass', 380, .7, 1.8); },
     ding() { if (!ok() || !gate('ding', 90)) return; const t = ac.currentTime; tone(2637, t, .35, 'triangle', .05); tone(3951, t + .03, .3, 'sine', .03); },
     pew() { if (!ok() || !gate('pew', 90)) return; tone(1700, ac.currentTime, .28, 'square', .02, 220); },
     whoosh() { if (!ok() || !gate('whoosh', 300)) return; noise(ac.currentTime, .6, 'bandpass', 900, .3, 1); },
@@ -616,7 +612,7 @@ const SFX = (() => {
 /* =====================================================================
  *  粒子特效引擎
  *  烟花（12 种花型）/ 烟花拼字 / 彩带 / 爱心 / 花瓣 / 金星 / 表情 / 红包铜钱
- *  气球 / 泡泡 / 孔明灯 / 流星 / 数据流 / 激光 / 闪电 / 星河漩涡 / 飘字
+ *  气球 / 泡泡 / 孔明灯 / 流星 / 数据流 / 激光 / 星河漩涡 / 飘字
  * ===================================================================== */
 const FX = (() => {
   const cv = $('#fx'), ctx = cv.getContext('2d'), MAX = 2800;
@@ -665,7 +661,7 @@ const FX = (() => {
     add({ k: 'wave', x: p.x, y: p.y, r: 4, vr: 6, color: p.color, life: 20 });
   }
 
-  const LIGHT = { rocket: 1, spark: 1, glow: 1, star: 1, sparkle: 1, meteor: 1, laser: 1, bolt: 1, orbit: 1, wave: 1, form: 1 };
+  const LIGHT = { rocket: 1, spark: 1, glow: 1, star: 1, sparkle: 1, meteor: 1, laser: 1, orbit: 1, wave: 1, form: 1 };
   const STEP = {
     rocket(p) {
       p.x += p.vx; p.y += p.vy; p.vy += .07;
@@ -706,7 +702,6 @@ const FX = (() => {
     meteor(p) { p.x += p.vx; p.y += p.vy; },
     glyph(p) { p.y += p.vy; if (p.t % 5 === 0) { p.chars.unshift(pick(GLYPHS)); p.chars.pop(); } if (p.y - p.chars.length * p.s > H) return false; },
     laser() {},
-    bolt() {},
     orbit(p) { p.px = p.x; p.py = p.y; p.a += p.va; p.r += p.vr; p.va *= .996; p.x = p.cx + Math.cos(p.a) * p.r; p.y = p.cy + Math.sin(p.a) * p.r * .8; },
     wave(p) { p.r += p.vr; p.vr *= .93; },
     form(p) {
@@ -727,7 +722,6 @@ const FX = (() => {
     ctx.closePath();
   }
   function seg(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-  function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.stroke(); }
 
   const DRAW = {
     rocket(p) {
@@ -831,11 +825,6 @@ const FX = (() => {
       const f = Math.min(1, p.t / 12) * Math.min(1, (p.life - p.t) / 20);
       ctx.globalAlpha = f * .35; ctx.strokeStyle = p.color; ctx.lineWidth = 12; seg(p.ox, p.oy, ex, ey);
       ctx.globalAlpha = f; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; seg(p.ox, p.oy, ex, ey);
-    },
-    bolt(p) {
-      const f = (1 - p.t / p.life) * (Math.random() < .3 ? .3 : 1);
-      ctx.globalAlpha = f * .4; ctx.strokeStyle = '#8fb6ff'; ctx.lineWidth = 10; poly(p.pts); p.br.forEach(poly);
-      ctx.globalAlpha = f; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; poly(p.pts); ctx.lineWidth = 1.4; p.br.forEach(poly);
     },
     orbit(p) { ctx.globalAlpha = Math.min(1, (p.life - p.t) / 30); ctx.strokeStyle = p.color; ctx.lineWidth = p.s; seg(p.px, p.py, p.x, p.y); },
     wave(p) { const f = 1 - p.t / p.life; ctx.globalAlpha = f * .8; ctx.strokeStyle = p.color; ctx.lineWidth = 3 * f + .5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.stroke(); },
@@ -942,16 +931,6 @@ const FX = (() => {
     }));
   }
 
-  function boltPath(x1, y1, x2, y2, disp) {
-    let pts = [[x1, y1], [x2, y2]];
-    for (let k = 0; k < 5; k++) {
-      const np = [pts[0]];
-      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; np.push([(a[0] + b[0]) / 2 + rand(-disp, disp), (a[1] + b[1]) / 2 + rand(-disp * .3, disp * .3)]); np.push(b); }
-      pts = np; disp /= 1.8;
-    }
-    return pts;
-  }
-
   return {
     explode, rocket, wordFirework,
     rocketFrom(x, y) { rocket(x, rand(H * .14, H * .3), null, pick(['heart', 'star', 'ring', 'smile']), null, y); },
@@ -1013,14 +992,6 @@ const FX = (() => {
       const O = [[0, H], [W, H], [W / 2, H + 10]];
       for (let i = 0; i < 6; i++) { const o = O[i % 3]; add({ k: 'laser', ox: o[0], oy: o[1], a0: -Math.PI / 2 + (o[0] === 0 ? .4 : o[0] === W ? -.4 : 0), amp: rand(.4, .7), sp: rand(.03, .06), ph: rand(0, 6), color: NEON[i % NEON.length], len: Math.hypot(W, H) * 1.1, life: 170 }); }
       for (let i = 0; i < 4; i++) setTimeout(() => SFX.pew(), i * 180);
-    },
-    lightning() {
-      [0, 320, 720].forEach(d => setTimeout(() => {
-        const x1 = rand(W * .15, W * .85), y2 = rand(H * .4, H * .72), pts = boltPath(x1, -10, x1 + rand(-80, 80), y2, 90), br = [];
-        for (let b = 0; b < 3; b++) { const s = pts[rand(6, 26) | 0]; br.push(boltPath(s[0], s[1], s[0] + rand(-130, 130), s[1] + rand(60, 170), 40)); }
-        add({ k: 'bolt', pts, br, life: 26 }); add({ k: 'glow', x: x1, y: y2, r: 200, color: '#9fc2ff', life: 20 });
-        SCREEN.flash('bolt'); SCREEN.shake(); SFX.thunder();
-      }, d));
     },
     galaxy() {
       const cx = W / 2, cy = H * .38; let f = 0; SFX.whoosh();
@@ -1107,7 +1078,7 @@ const DANMAKU = {
 const WORDS = { any: ['赞', '棒', '绝', '神'], daily: ['棒', '乖', '好'], win: ['牛', '神', '强', '赢'], sad: ['抱', '暖', '爱', '稳'] };
 const EFFECTS = {
   fireworks: ['烟花齐放', () => FX.fireworks(6, 200), '老铁'],
-  fancy:     ['花式烟花', () => FX.fancy(), '笑脸·星星·十字'],
+  fancy:     ['花式烟花', () => FX.fancy(), '老铁'],
   show:      ['烟花秀', () => FX.show(2800), '收尾'],
   word:      ['烟花拼字', o => FX.wordFirework(o.word || pick(WORDS.any)), '墨白·收尾'],
   confetti:  ['彩带礼炮', () => FX.confetti(80), '星星'],
@@ -1125,7 +1096,6 @@ const EFFECTS = {
   meteors:   ['流星雨', () => FX.meteors(28), '墨白'],
   matrix:    ['数据流', () => FX.matrix(), '阿算'],
   lasers:    ['激光秀', () => FX.lasers(), '阿算'],
-  lightning: ['雷霆万钧', () => FX.lightning(), '老铁'],
   galaxy:    ['星河漩涡', () => FX.galaxy(), '阿算'],
   data:      ['数据飘字', () => FX.floatText(['+100% 优秀', '魅力 MAX', 'IQ ∞', 'SSR', '置信度 100%', '可爱 +1'], 6), '阿算'],
   danmaku:   ['弹幕刷屏', o => SCREEN.danmaku(o.list || DANMAKU.any, 16), '星星·老铁'],
@@ -1245,7 +1215,7 @@ function timeLabel(at) {
 }
 const botHTML = (bot, inner, typing) => `<div class="msg bot${typing ? ' typing' : ''}" style="${style(bot)}" data-bot="${bot.id}">
     <div class="av" style="${avDelay(bot)}">${faceHTML(bot)}</div>
-    <div class="mbody"><div class="mname">${bot.name}<em>${bot.tag}</em></div><div class="bubble">${inner}</div></div></div>`;
+    <div class="mbody"><div class="mname">${bot.name}</div><div class="bubble">${inner}</div></div></div>`;
 
 function addTime(at = Date.now()) { return record(addEl(`<div class="time">${timeLabel(at)}</div>`), { t: 'time', at }); }
 function addSys(html, bot, cls = '') { return record(addEl(`<div class="sys ${cls}" ${bot ? `style="${style(bot)}"` : ''}>${bot ? '<i class="d"></i>' : ''}<span>${html}</span></div>`), { t: 'sys', html, bot: bot && bot.id, cls }); }
