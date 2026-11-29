@@ -289,12 +289,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 /* 特效库面板 */
 .tb-actions{display:flex;gap:8px;flex-shrink:0}
 .static,.static .crown,.static .bubble{animation:none!important}
-#sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,12,.35);opacity:0;pointer-events:none;transition:opacity .25s}
-#sheet.open{opacity:1;pointer-events:auto}
+#sheet,#settings{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,12,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.open,#settings.open{opacity:1;pointer-events:auto}
 .sheet-panel{width:100%;max-width:480px;max-height:62%;overflow-y:auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:16px calc(16px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(180deg,rgba(42,16,84,.95),rgba(14,5,30,.97));border-top:1px solid var(--line);border-radius:22px 22px 0 0;
   transform:translateY(100%);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
-#sheet.open .sheet-panel{transform:none}
+#sheet.open .sheet-panel,#settings.open .sheet-panel{transform:none}
 .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sheet-head h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;color:var(--gold)}
 .sheet-head span{flex:1;font-size:12px;color:var(--ink-dim)}
@@ -302,6 +302,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .fx-grid button,.sheet-rand{padding:10px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,background .2s}
 .fx-grid button:active,.sheet-rand:active{transform:scale(.94);background:rgba(255,211,110,.18)}
 .fx-grid button small{font-size:10.5px;color:var(--ink-dim)}
+.set-block{padding:14px 2px 6px;border-top:1px solid var(--line)}
+.set-block:first-of-type{border-top:0;padding-top:4px}
+.set-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.set-row b{font-family:var(--f-display);font-weight:400;font-size:17px;color:var(--ink)}
+.set-row output{font-family:var(--f-display);font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
+#lvRange{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+#lvRange::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#6fb6ff,#8fd8c8 30%,#ffd36e 62%,#ff9cc4 82%,#ff5fa8)}
+#lvRange::-moz-range-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#6fb6ff,#8fd8c8 30%,#ffd36e 62%,#ff9cc4 82%,#ff5fa8)}
+#lvRange::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ffb03a);border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,211,110,.25),0 0 18px rgba(255,190,90,.8)}
+#lvRange::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#ffb03a);border:2px solid #fff;box-shadow:0 0 18px rgba(255,190,90,.8)}
+.set-ticks{display:flex;justify-content:space-between;padding:2px 11px 0;font-size:10.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.set-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px}
+.set-ends span:first-child{color:#8fd0ff}.set-ends span:last-child{color:#ff9cc4}
+.set-desc{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--glass);font-size:13px;line-height:1.7;color:var(--ink)}
+.set-desc i{display:block;font-style:normal;margin-top:6px;color:var(--ink-dim)}
+.set-input{width:100%;height:42px;border-radius:21px;padding:0 16px;font-size:16px;font-family:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);outline:none}
+.set-input:focus{border-color:rgba(255,211,110,.8)}
 .sheet-rand{width:100%;margin-top:10px;font-family:var(--f-display);font-size:17px;color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
 
 /* 开屏昵称 */
@@ -336,6 +353,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <div class="tb-actions">
         <button class="icon-btn" id="fsBtn" type="button" aria-label="恢复全屏" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="icon-btn" id="fxBtn" type="button" hidden aria-label="打开特效库"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L15 9"/><path d="M15 9l2-2" stroke="#fff3b8"/><path d="M18 2v3M18 11v3M14 6h-3M25 6h-3M20.5 3.5l-1.5 1.5M20.5 8.5L19 7" stroke="#ff9ad5"/><path d="M8 3l.7 1.8L10.5 5.5l-1.8.7L8 8l-.7-1.8L5.5 5.5l1.8-.7z" fill="#ffd36e"/></svg></button>
+        <button class="icon-btn" id="setBtn" type="button" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4" fill="rgba(255,211,110,.25)"/><circle cx="10" cy="17" r="2.4" fill="rgba(255,211,110,.25)"/></svg></button>
         <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true"></button>
       </div>
     </div>
@@ -395,6 +413,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <div id="medal"><div class="m">夸</div></div>
   <div id="combo"><small>夸夸连击</small><b>×1</b></div>
   <div id="stamp"><b></b><small></small></div>
+</div>
+
+<div id="settings" aria-hidden="true">
+  <div class="sheet-panel" role="dialog" aria-label="设置">
+    <div class="sheet-head"><h3>设置</h3><span></span><button class="icon-btn" id="setClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="set-block">
+      <div class="set-row"><b>夸夸浓度</b><output id="lvOut" for="lvRange">7 分 · 彩虹屁</output></div>
+      <input type="range" id="lvRange" min="0" max="10" step="1" value="7" aria-label="夸夸浓度">
+      <div class="set-ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+      <div class="set-ends"><span>知心军师</span><span>彩虹屁拉满</span></div>
+      <p class="set-desc" id="lvDesc"></p>
+    </div>
+    <div class="set-block">
+      <div class="set-row"><b>群昵称</b></div>
+      <input id="nick2" class="set-input" type="text" maxlength="10" placeholder="我" autocomplete="nickname">
+    </div>
+  </div>
 </div>
 
 <div id="sheet" aria-hidden="true">
@@ -1135,6 +1170,7 @@ function play(key, opt) { const e = EFFECTS[key]; if (e) e[1](opt || {}); }
 /* 每个 AI 从自己的特效池里随机抽，避免连续重复；30% 概率双重特效，超级模式必定双重 + 烟花 */
 const lastFx = {};
 function botFx(bot, mega) {
+  if (!mega && (PRAISE.v <= 2 || (PRAISE.v <= 6 && Math.random() < .5))) return;   // 浓度低时特效收敛
   const pool = bot.fx; let k;
   do { k = pick(pool); } while (pool.length > 1 && k === lastFx[bot.id]);
   lastFx[bot.id] = k;
@@ -1155,7 +1191,7 @@ fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).th
 async function apiReply(bot, text, context) {
   const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 18000);
   try {
-    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v }), signal: ctrl.signal });
+    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v }), signal: ctrl.signal });
     if (!r.ok) return null;
     const d = await r.json();
     return d && typeof d.reply === 'string' && d.reply.trim() ? esc(d.reply.trim()) : null;
@@ -1165,6 +1201,25 @@ function classify(text) {
   for (const k of ['sad', 'win', 'daily']) if (CATS[k].test(text)) return k;
   return 'any';
 }
+/* ---------- 夸夸浓度 0～10（设置里滑动），默认 7。越低越冷静客观、越有建议性 ---------- */
+const TONES = [
+  { max: 2, name: '知心军师', desc: '冷静客观：先理解你的处境，再给 1～2 条具体可行的建议，只在值得的地方肯定你。', note: '只有真 AI 发言，特效收敛' },
+  { max: 4, name: '暖心朋友', desc: '像靠谱的朋友：先具体地肯定你，再给一条实在的小建议。', note: '模板角色偶尔发言，特效减半' },
+  { max: 6, name: '夸夸搭子', desc: '真诚夸为主，少点夸张，顺带一句轻松的小建议。', note: '特效减半' },
+  { max: 8, name: '彩虹屁', desc: '真诚又花式地夸，夸张但不离谱。（默认）', note: '全部特效' },
+  { max: 10, name: '彩虹屁拉满', desc: '无论说什么都往天上夸，越浮夸越好。', note: '全部特效' },
+];
+const PRAISE = { v: Math.max(0, Math.min(10, +store.get('praise', 7) || 0)) };
+const toneOf = (v = PRAISE.v) => TONES.find(t => v <= t.max);
+const statusText = () => `5 位 AI 夸夸师在线 · ${toneOf().name} ${PRAISE.v} 分`;
+/* 浓度低时用的冷静兜底（真 AI 请求失败时） */
+const CALM = {
+  sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。'],
+  win:   ['这是你实打实努力换来的。趁热花几分钟复盘哪些做法有效，**下次还能用上**。', '值得好好记住这一刻。给自己一个小奖励，**保持这个节奏**就很好。'],
+  daily: ['能把日常小事坚持做好，本身就不容易。继续保持，也记得**给自己留点放松时间**。', '小事积累起来就是好习惯。下次可以试着**再往前多走一小步**。'],
+  any:   ['谢谢你愿意分享。慢慢来，我们可以**一步一步把事情理清楚**。', '你的感受和想法都很重要。先照顾好自己，**再决定下一步**也不迟。'],
+};
+
 /* ---------- 昵称：不填就是「我」，填了 AI 和模板都会叫你的名字 ---------- */
 const NICK = { v: String(store.get('nick', '') || '') };
 const displayName = () => NICK.v || '我';
@@ -1183,6 +1238,7 @@ function presetReply(bot, text, cat) {
 async function getReply(bot, text, cat, context) {
   if (API.on && bot.mode === 'api') { const r = await apiReply(bot, text, context); if (r) return r; }
   await sleep(rand(400, 800));
+  if (PRAISE.v <= 4) return withName(pick(CALM[cat]));
   return presetReply(bot, text, cat);
 }
 
@@ -1261,7 +1317,7 @@ function reveal(el, bot, text) {
   const b = el.querySelector('.bubble'); b.innerHTML = rich(text); b.classList.add('reveal');
   record(el, { t: 'bot', id: bot.id, text });
   const av = el.querySelector('.av'); av.classList.add('say'); setTimeout(() => av.classList.remove('say'), 750);
-  $('#status').textContent = '5 位 AI 夸夸师在线 · 随时待夸';
+  $('#status').textContent = statusText();
   SFX.pop(); scrollDown();
   setTimeout(() => { const r = b.getBoundingClientRect(); FX.burstAt(r.left + Math.min(40, r.width / 2), r.top + r.height / 2, [bot.c1, bot.c2, '#ffffff']); }, 60);
 }
@@ -1316,6 +1372,7 @@ const FINALES = [
 ];
 let deck = [];
 function finale(cat) {
+  if (PRAISE.v <= 2) { pick([() => SCREEN.rainbow(), () => FX.petals(30), () => FX.lanterns(8), () => FX.meteors(14)])(); return; }   // 冷静档只放柔和的
   if (!deck.length) deck = shuffle(FINALES.map((_, i) => i));
   if (FINALES[deck.pop()](cat)) setTimeout(() => SCREEN.stamp(pick(STAMPS[cat])), 500);
 }
@@ -1330,7 +1387,7 @@ async function onSend(raw, mega = state.mega) {
   setTimeout(() => {
     const r = u.querySelector('.bubble').getBoundingClientRect();
     FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']);
-    FX.rocketFrom(r.left + r.width / 2, r.top);
+    if (mega || PRAISE.v > 2) FX.rocketFrom(r.left + r.width / 2, r.top);
   }, 80);
   setEnergy(state.energy + 6);
   state.history.push({ role: 'user', text });
@@ -1345,7 +1402,8 @@ async function onSend(raw, mega = state.mega) {
   /* 每轮 4～5 人发言：真 AI 角色全部发言（请求立刻并行发出），模板角色抽 1～2 位先秒回 */
   const context = state.history.filter(h => h.role === 'user').slice(-4, -1).map(h => h.text);
   const quick = shuffle(BOTS.filter(b => b.mode !== 'api'));
-  const quickSpeak = mega ? quick : quick.slice(0, Math.random() < .5 ? 1 : 2);
+  const quickN = PRAISE.v <= 2 ? 0 : PRAISE.v <= 4 ? (Math.random() < .5 ? 1 : 0) : PRAISE.v <= 6 ? 1 : (Math.random() < .5 ? 1 : 2);
+  const quickSpeak = mega ? quick : quick.slice(0, quickN);
   const slow = shuffle(BOTS.filter(b => b.mode === 'api'));
   const live = new Set();
   for (const bot of slow) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
@@ -1357,7 +1415,7 @@ async function onSend(raw, mega = state.mega) {
     said.push({ id: bot.id, text: reply });
     state.history.push({ role: bot.id, text: reply });
     botFx(bot, mega);
-    SCREEN.combo(++combo);
+    if (mega || PRAISE.v > 4) SCREEN.combo(++combo);
     setEnergy(state.energy + (mega ? 9 : 5));
     await sleep(rand(550, 800));
   };
@@ -1381,7 +1439,7 @@ async function onSend(raw, mega = state.mega) {
   }
 
   /* 群友接话：约一半的轮次（超级模式必定）有一位接上一位的话 */
-  if (said.length >= 2 && (mega || Math.random() < .45)) {
+  if (said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .45))) {
     const target = BOTS.find(b => b.id === said[said.length - 1].id);
     const responder = pick(BOTS.filter(b => b !== target));
     const line = chimeLine(responder, target, cat);
@@ -1477,6 +1535,33 @@ if (window.visualViewport) {
   const fit = () => { app.style.height = visualViewport.height + 'px'; scrollDown(); };
   visualViewport.addEventListener('resize', fit);
 }
+
+/* ---------- 设置面板 ---------- */
+const settings = $('#settings'), lvRange = $('#lvRange');
+let lvBefore = PRAISE.v;
+function paintLevel() {
+  const t = toneOf();
+  $('#lvOut').textContent = `${PRAISE.v} 分 · ${t.name}`;
+  $('#lvDesc').innerHTML = `${t.desc}<i>${t.note}</i>`;
+  lvRange.value = PRAISE.v;
+  if (!state.busy) $('#status').textContent = statusText();
+}
+function openSettings(open) {
+  settings.classList.toggle('open', open); settings.setAttribute('aria-hidden', String(!open));
+  if (open) { lvBefore = PRAISE.v; $('#nick2').value = NICK.v; return; }
+  const nick = $('#nick2').value.replace(/\s+/g, '').slice(0, 10);
+  if (nick !== NICK.v) { NICK.v = nick; store.set('nick', nick); addSys(nick ? `群昵称已改为 <b>${esc(nick)}</b>` : '群昵称已恢复为「我」'); }
+  if (PRAISE.v !== lvBefore) addSys(`夸夸浓度已调到 <b>${PRAISE.v} 分 · ${toneOf().name}</b>`);
+}
+lvRange.addEventListener('input', () => {
+  PRAISE.v = +lvRange.value; store.set('praise', PRAISE.v); paintLevel();
+  const r = lvRange.getBoundingClientRect(), x = r.left + r.width * PRAISE.v / 10;
+  FX.burstAt(x, r.top + r.height / 2, PRAISE.v >= 7 ? ['#ff5fa8', '#ffd36e', '#fff'] : ['#8fd0ff', '#c5f9ff', '#fff']); SFX.pop();
+});
+$('#setBtn').addEventListener('click', () => { SFX.init(); openSettings(true); });
+$('#setClose').addEventListener('click', () => openSettings(false));
+settings.addEventListener('click', e => { if (e.target === settings) openSettings(false); });
+paintLevel();
 
 /* ---------- 特效库面板 ---------- */
 const sheet = $('#sheet');
