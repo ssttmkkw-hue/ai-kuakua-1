@@ -5,15 +5,15 @@
  *   1. 提供网页 index.html
  *   2. 提供 /api/praise：替网页去调用 AI 接口。接口地址和令牌只放在服务端环境变量里，网页里看不到
  *
- * 环境变量（在 Render 后台 Environment 里填，不要写进代码库）：
- *   PRAISE_API_URL    默认 AI 接口地址（阿里云函数计算地址）。都不填时网页只有兜底话
- *   PRAISE_API_TOKEN  默认访问令牌，可选。免费额度地址不需要，付费地址需要
- *   PRAISE_API_MODEL  默认模型，可选。不填则由函数按顺序自动降级
+ * 环境变量（在 Render 后台 Environment 里填，不要写进代码库）。一般只需要三个地址：
+ *   PRAISE_API_URL_1  第 1 组用的阿里云函数地址（分组名单见下方 GROUP_OF）
+ *   PRAISE_API_URL_2  第 2 组用的阿里云函数地址；情绪判断也用它
+ *   PRAISE_API_URL    兜底地址：某组请求失败时改用它再试一次。三个都不填时网页只有兜底话
+ * 选模型、降级顺序、额度用完后切换，都由阿里云函数自己处理。
  *
- *   分组（9 位夸夸师分两组，每组可以用不同的模型；分组名单见下方 GROUP_OF）：
- *   PRAISE_API_URL_1 / PRAISE_API_TOKEN_1 / PRAISE_API_MODEL_1   第 1 组
- *   PRAISE_API_URL_2 / PRAISE_API_TOKEN_2 / PRAISE_API_MODEL_2   第 2 组
- *   每一项都可以不填：不填就沿用上面的默认值。某组请求失败时，自动改用默认接口再试一次。
+ * 一般不用填：
+ *   PRAISE_API_TOKEN / _1 / _2   访问令牌，只有函数开启了令牌校验才需要（某组填了自己的地址时，只用这组的令牌）
+ *   PRAISE_API_MODEL / _1 / _2   强制指定模型；填了会让函数里的降级顺序失效，所以不要填
  *
  * 只依赖 Node 18+ 自带的模块和 fetch，不需要 npm install 任何包。
  */
