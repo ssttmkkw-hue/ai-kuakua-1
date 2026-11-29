@@ -304,6 +304,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .fx-grid button,.sheet-rand{padding:10px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,background .2s}
 .fx-grid button:active,.sheet-rand:active{transform:scale(.94);background:rgba(255,211,110,.18)}
 .fx-grid button small{font-size:10.5px;color:var(--ink-dim)}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.roster button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 9px;border-radius:16px;background:var(--glass);border:1px solid var(--line);transition:opacity .25s,filter .25s,border-color .25s,box-shadow .25s,transform .12s}
+.roster button:active{transform:scale(.94)}
+.roster .av{width:48px;height:48px;animation:none}
+.roster button span{font-size:13px;color:var(--ink)}
+.roster button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--c1) 70%,transparent);box-shadow:0 0 20px -6px var(--c1),inset 0 0 0 1px color-mix(in srgb,var(--c1) 30%,transparent)}
+.roster button[aria-pressed="false"]{opacity:.36;filter:grayscale(1)}
+.roster button.nope{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .set-block{padding:14px 2px 6px;border-top:1px solid var(--line)}
 .set-block:first-of-type{border-top:0;padding-top:4px}
 .set-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -349,7 +358,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div class="tb-row">
       <div class="stack" id="stack"></div>
       <div class="tb-title">
-        <h1>AI 夸夸群<small>(10)</small></h1>
+        <h1>AI 夸夸群<small id="memberCount">(10)</small></h1>
         <p class="tb-sub"><i></i><span id="status">9 位 AI 夸夸师在线</span></p>
       </div>
       <div class="tb-actions">
@@ -421,6 +430,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <div id="settings" aria-hidden="true">
   <div class="sheet-panel" role="dialog" aria-label="设置">
     <div class="sheet-head"><h3>设置</h3><span></span><button class="icon-btn" id="setClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="set-block">
+      <div class="set-row"><b>夸夸师</b><output id="rosterOut">9 位发言</output></div>
+      <div class="roster" id="roster"></div>
+    </div>
     <div class="set-block">
       <div class="set-row"><b>夸夸浓度</b><output id="lvOut" for="lvRange">7 分 · 彩虹</output></div>
       <input type="range" id="lvRange" min="0" max="10" step="1" value="7" aria-label="夸夸浓度">
@@ -1367,10 +1380,11 @@ function botFx(bot, mega, mood) {
  * ===================================================================== */
 const API = { on: false };
 fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { API.on = !!(d && d.api); }).catch(() => {});
-async function apiReply(bot, text, context, replyTo, closing) {
+const MEGA_RE = /全员爆夸/;
+async function apiReply(bot, text, context, replyTo, closing, mega) {
   const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 18000);
   try {
-    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v, replyTo, closing }), signal: ctrl.signal });
+    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v, replyTo, closing, mega: !!mega }), signal: ctrl.signal });
     if (!r.ok) return null;
     const d = await r.json();
     return d && typeof d.reply === 'string' && d.reply.trim() ? esc(d.reply.trim()) : null;
@@ -1390,7 +1404,12 @@ const TONES = [
 ];
 const PRAISE = { v: Math.max(0, Math.min(10, +store.get('praise', 7) || 0)) };
 const toneOf = (v = PRAISE.v) => TONES.find(t => v <= t.max);
-const statusText = () => `9 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
+/* ---------- 夸夸师开关：设置里点亮的才发言，最少 4 位，默认全部点亮 ---------- */
+const ROSTER_MIN = 4;
+const ROSTER = { on: new Set((store.get('roster', null) || BOTS.map(b => b.id)).filter(id => BOTS.some(b => b.id === id))) };
+if (ROSTER.on.size < ROSTER_MIN) ROSTER.on = new Set(BOTS.map(b => b.id));
+const activeBots = () => BOTS.filter(b => ROSTER.on.has(b.id));
+const statusText = () => `${activeBots().length} 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
 /* 浓度低时用的冷静兜底（真 AI 请求失败时） */
 const CALM = {
   sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。', '情绪低的时候，判断也容易偏悲观。今晚先休息，**明早再看会清楚很多**。', '你已经在努力面对了。找一个信得过的人聊聊，**说出来会轻松一些**。'],
@@ -1431,8 +1450,8 @@ const HYPE = {
 const fallbackDeck = {};
 const fallback = cat => { const pool = (PRAISE.v <= 4 ? CALM : HYPE)[cat], k = (PRAISE.v <= 4 ? 'c' : 'h') + cat; if (!fallbackDeck[k] || !fallbackDeck[k].length) fallbackDeck[k] = shuffle(pool); return fallbackDeck[k].pop(); };
 /* 获取回复：走真 AI，失败退回兜底话。返回可含 **高亮** 的安全文本 */
-async function getReply(bot, text, cat, context, replyTo, closing) {
-  if (API.on) { const r = await apiReply(bot, text, context, replyTo, closing); if (r) return r; }
+async function getReply(bot, text, cat, context, replyTo, closing, mega) {
+  if (API.on) { const r = await apiReply(bot, text, context, replyTo, closing, mega); if (r) return r; }
   if (closing) { await sleep(rand(400, 800)); return withName(pick(CALM.sad)); }
   await sleep(rand(400, 800));
   return withName(fallback(cat));
@@ -1497,7 +1516,12 @@ Object.assign(FACES, {
 const faceHTML = bot => FACES[bot.id] ? `<svg class="face" viewBox="0 0 64 64" aria-hidden="true">${FACES[bot.id]()}</svg>` : `<span>${bot.glyph}</span>`;
 const avDelay = bot => `--d:${-(BOTS.indexOf(bot) * .73).toFixed(2)}s`;
 
-$('#stack').innerHTML = BOTS.slice(0, 4).map(b => `<span class="mini" style="${style(b)}">${faceHTML(b)}</span>`).join('') + `<span class="mini more">+${BOTS.length - 4}</span>`;
+function paintStack() {   // 顶栏：前 4 位点亮的头像 + 剩余人数，群人数 = 点亮的夸夸师 + 玩家
+  const on = activeBots();
+  $('#stack').innerHTML = on.slice(0, 4).map(b => `<span class="mini" style="${style(b)}">${faceHTML(b)}</span>`).join('') + (on.length > 4 ? `<span class="mini more">+${on.length - 4}</span>` : '');
+  $('#memberCount').textContent = `(${on.length + 1})`;
+}
+paintStack();
 
 function scrollDown() { requestAnimationFrame(() => chat.scrollTo({ top: chat.scrollHeight, behavior: REDUCE || restoring ? 'auto' : 'smooth' })); }
 function addEl(html) { const w = document.createElement('div'); w.innerHTML = html.trim(); const el = w.firstChild; if (restoring) el.classList.add('static'); chat.appendChild(el); scrollDown(); return el; }
@@ -1640,11 +1664,14 @@ async function onSend(raw, mega = state.mega) {
     await sleep(900);
   }
   /* 每轮从 9 位里随机抽 4～5 位（军师档回复较长，抽 3～4 位；全员爆夸 9 位全上），请求同时发出 */
-  const context = state.history.filter(h => h.role === 'user').slice(-4, -1).map(h => h.text);
-  const n = mega ? BOTS.length : PRAISE.v <= 2 ? (Math.random() < .5 ? 3 : 4) : (Math.random() < .5 ? 4 : 5);
-  const speakers = shuffle(BOTS).slice(0, n);
+  /* 只从设置里点亮的夸夸师中选人；全员爆夸时点亮的全部发言，并结合玩家最近说过的事来夸 */
+  const pool = activeBots();
+  const past = state.history.filter(h => h.role === 'user').slice(0, -1).filter(h => !MEGA_RE.test(h.text)).map(h => h.text);
+  const context = past.slice(mega ? -5 : -3);
+  const n = mega ? pool.length : Math.min(pool.length, PRAISE.v <= 2 ? (Math.random() < .5 ? 3 : 4) : (Math.random() < .5 ? 4 : 5));
+  const speakers = shuffle(pool).slice(0, n);
   const live = new Set();
-  for (const bot of speakers) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
+  for (const bot of speakers) { const w = getReply(bot, text, cat, context, null, null, mega).then(r => ({ w, bot, r })); live.add(w); }
 
   let combo = 0;
   const said = [];   // 本轮发言，用于接话
@@ -1680,8 +1707,9 @@ async function onSend(raw, mega = state.mega) {
 
   /* 难过：由小鹿或团团做一段认真的安慰和总结（优先这轮没发过言的那位） */
   if (!mega && mood === 1) {
-    const fav = BOTS.filter(b => b.id === 'lu' || b.id === 'tuan'), fresh = fav.filter(b => !speakers.includes(b));
-    const closer = pick(fresh.length ? fresh : fav);
+    const fav = pool.filter(b => b.id === 'lu' || b.id === 'tuan'), fresh = fav.filter(b => !speakers.includes(b));
+    const others = pool.filter(b => !speakers.includes(b));   // 小鹿、团团都被关掉时，交给其他点亮的人
+    const closer = pick(fresh.length ? fresh : fav.length ? fav : others.length ? others : pool);
     const el = addTyping(closer);
     $('#status').textContent = `${closer.name} 想认真说几句…`;
     const closing = {
@@ -1698,11 +1726,11 @@ async function onSend(raw, mega = state.mega) {
     await sleep(700);
   }
 
-  /* 群友接话（真 AI）：约 4 成轮次（全员爆夸必定）由一位没发言的群友接上一位的话；难过时不接话 */
-  const idle = BOTS.filter(b => !speakers.includes(b));
-  if (mood !== 1 && said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .4))) {
+  /* 群友接话（真 AI）：约 4 成轮次由一位这轮没发言、且点亮的群友接上一位的话；难过时不接话 */
+  const idle = pool.filter(b => !speakers.includes(b));
+  if (mood !== 1 && idle.length && said.length >= 2 && (mega || (PRAISE.v > 4 && Math.random() < .4))) {   // 点亮的人都已发过言时不接话
     const last = said[said.length - 1];
-    const responder = pick(idle.length ? idle : BOTS.filter(b => b.id !== last.id));
+    const responder = pick(idle);
     const el = addTyping(responder);
     const r = await getReply(responder, text, cat, context, { bot: last.id, text: last.text.replace(/<[^>]+>/g, '') });
     await sleep(250);
@@ -1768,9 +1796,31 @@ function paintLevel() {
   lvRange.value = PRAISE.v;
   if (!state.busy) $('#status').textContent = statusText();
 }
+let rosterBefore = '';
+function paintRoster() {
+  $('#roster').innerHTML = BOTS.map(b => `<button type="button" data-id="${b.id}" aria-pressed="${ROSTER.on.has(b.id)}" style="${style(b)}" aria-label="${b.name}"><div class="av" style="${style(b)}">${faceHTML(b)}</div><span>${b.name}</span></button>`).join('');
+  $('#rosterOut').textContent = `${ROSTER.on.size} 位发言`;
+}
+$('#roster').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-id]'); if (!btn) return;
+  const id = btn.dataset.id, on = ROSTER.on.has(id);
+  if (on && ROSTER.on.size <= ROSTER_MIN) {   // 最少 4 位：不熄灭，只晃一下
+    btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope'); return;
+  }
+  on ? ROSTER.on.delete(id) : ROSTER.on.add(id);
+  store.set('roster', [...ROSTER.on]);
+  btn.setAttribute('aria-pressed', String(!on)); $('#rosterOut').textContent = `${ROSTER.on.size} 位发言`;
+  SFX.pop();
+  if (!on) { const r = btn.getBoundingClientRect(), b = BOTS.find(x => x.id === id); FX.burstAt(r.left + r.width / 2, r.top + r.height / 2 - 8, [b.c1, b.c2, '#ffffff']); }
+  paintStack(); if (!state.busy) $('#status').textContent = statusText();
+});
 function openSettings(open) {
   settings.classList.toggle('open', open); settings.setAttribute('aria-hidden', String(!open));
-  if (open) { lvBefore = PRAISE.v; $('#nick2').value = NICK.v; return; }
+  if (open) { lvBefore = PRAISE.v; rosterBefore = [...ROSTER.on].sort().join(); $('#nick2').value = NICK.v; paintRoster(); return; }
+  if ([...ROSTER.on].sort().join() !== rosterBefore) {
+    const off = BOTS.filter(b => !ROSTER.on.has(b.id));
+    addSys(off.length ? `现在由 <b>${ROSTER.on.size} 位夸夸师</b>发言，${off.map(b => b.name).join('、')}暂时不说话` : `${BOTS.length} 位夸夸师<b>全员到齐</b>`);
+  }
   const nick = $('#nick2').value.replace(/\s+/g, '').slice(0, 10);
   if (nick !== NICK.v) { NICK.v = nick; store.set('nick', nick); addSys(nick ? `群昵称已改为 <b>${esc(nick)}</b>` : '群昵称已恢复为「我」'); }
   if (PRAISE.v !== lvBefore) addSys(`夸夸浓度已调到 <b>${PRAISE.v} 分 · ${toneOf().name}</b>`);
@@ -1831,9 +1881,9 @@ async function intro() {
   addTime();
   addSys(NICK.v ? `欢迎 <b>${esc(NICK.v)}</b> 加入「AI 夸夸群」` : '你已加入「AI 夸夸群」');
   await sleep(300);
-  addSys(`${BOTS.map(b => b.name).join('、')} 等 <b>${BOTS.length} 位夸夸师</b>已在群里`);
+  addSys(`${activeBots().map(b => b.name).join('、')} 等 <b>${activeBots().length} 位夸夸师</b>已在群里`);
   await sleep(400);
-  for (const b of shuffle(BOTS).slice(0, 4)) {
+  for (const b of shuffle(activeBots()).slice(0, 4)) {
     const el = addTyping(b); await sleep(rand(500, 760));
     reveal(el, b, withName(b.welcome, .5)); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
   }
@@ -1874,7 +1924,7 @@ $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.prevent
 async function welcomeBack() {
   if (Date.now() - (saved.at || 0) > 10 * 60e3) addTime();
   addSys(NICK.v ? `欢迎回来，<b>${esc(NICK.v)}</b>！夸夸群一直在等你` : '欢迎回来！夸夸群一直在等你');
-  const b = pick(BOTS), el = addTyping(b);
+  const b = pick(activeBots()), el = addTyping(b);
   await sleep(700);
   reveal(el, b, withName(b.back, .6)); play(pick(b.fx), { list: b.danmaku, word: b.words && b.words[0] });
   await sleep(600);

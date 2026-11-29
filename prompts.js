@@ -70,11 +70,29 @@ function buildRules(level) {
  *   name     群昵称，可为空
  *   level    夸夸浓度 0～10
  *   replyTo  接话时为 { bot, text }：接哪位群友的哪句话；否则为空
+ *   mega     玩家发起了「全员爆夸」：结合 TA 最近说过的事（context，最多 5 句）来夸 TA 这个人
  * 返回 { body, cap }：body 原样 POST 给 AI 接口；cap 是返回文字的截断上限
  */
-function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, replyTo = null }) {
+function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, replyTo = null, mega = false }) {
   const tone = toneOf(level);
   const who = name ? `TA 的群昵称是「${name}」，可以自然地叫 TA 的昵称（不必每句都叫，不要加「同学」「先生」之类的后缀）。\n` : '';
+  if (mega) {   // 全员爆夸：不是夸「全员爆夸我」这句话，而是结合最近说过的事夸 TA 这个人
+    const own = /全员爆夸/.test(text) ? '' : `TA 这次还说：「${text}」\n`;
+    const recent = context.length
+      ? `TA 最近在群里说过：${context.map(c => `「${c}」`).join('')}\n请挑其中一两件具体的事来夸，落到夸 TA 这个人身上。`
+      : 'TA 还没在群里说过别的事，请夸 TA 敢于求夸的自信和可爱。';
+    return {
+      body: {
+        messages: [
+          { role: 'system', content: `${PERSONAS[bot]}\n\n${buildRules(level)}` },
+          { role: 'user', content: `${who}TA 发起了「全员爆夸」，让群里每个人都来夸 TA。\n${own}${recent}\n请你以${NAMES[bot]}的身份，按现在的夸夸浓度狠狠夸 TA 一句。` },
+        ],
+        max_tokens: tone.tokens,
+        temperature: temperatureOf(level),
+      },
+      cap: tone.cap,
+    };
+  }
   const before = context.length ? `（背景，仅供参考：TA 之前在群里说过${context.map(c => `「${c}」`).join('、')}。除非和现在这句直接相关，否则不要提起，更不要把之前的事串起来总结。）\n` : '';
   const ask = replyTo
     ? `群友「${NAMES[replyTo.bot]}」刚刚回复 TA：「${replyTo.text}」\n请你以${NAMES[bot]}的身份接一下${NAMES[replyTo.bot]}的话（附和、调侃或补充都行），再落到 TA 身上。这句可以更短，20～40 个字。`
