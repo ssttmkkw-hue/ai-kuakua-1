@@ -15,6 +15,10 @@
    - `PRAISE_API_URL`：AI 接口地址（阿里云函数计算地址）
    - `PRAISE_API_TOKEN`：访问令牌，免费额度地址可留空
    - `PRAISE_API_MODEL`：可选，指定模型
+   - 分组模型（可选）：9 位夸夸师分两组，每组可用不同模型。第 1 组：星星、墨白、凛凛、阿算、外婆；第 2 组：团团、老铁、阿播、喵大人。
+     - `PRAISE_API_MODEL_1`、`PRAISE_API_MODEL_2`：各组的模型名
+     - `PRAISE_API_URL_1`、`PRAISE_API_TOKEN_1`（第 2 组同理）：某组要用另一个接口时才填
+     - 没填的沿用上面的默认值；某组请求失败会自动改用默认接口再试一次
 3. 服务端按 IP 限流（每分钟 60 次请求），防止额度被刷。
 
 本地运行：`PRAISE_API_URL=... node server.js`，打开 http://localhost:3000

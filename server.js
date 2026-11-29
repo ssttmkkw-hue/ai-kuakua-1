@@ -6,9 +6,14 @@
  *   2. 提供 /api/praise：替网页去调用 AI 接口。接口地址和令牌只放在服务端环境变量里，网页里看不到
  *
  * 环境变量（在 Render 后台 Environment 里填，不要写进代码库）：
- *   PRAISE_API_URL    AI 接口地址（阿里云函数计算地址）。不填时网页自动全部使用模板回复
- *   PRAISE_API_TOKEN  访问令牌，可选。免费额度地址不需要，付费地址需要
- *   PRAISE_API_MODEL  指定模型，可选。不填则由函数按顺序自动降级
+ *   PRAISE_API_URL    默认 AI 接口地址（阿里云函数计算地址）。都不填时网页只有兜底话
+ *   PRAISE_API_TOKEN  默认访问令牌，可选。免费额度地址不需要，付费地址需要
+ *   PRAISE_API_MODEL  默认模型，可选。不填则由函数按顺序自动降级
+ *
+ *   分组（9 位夸夸师分两组，每组可以用不同的模型；分组名单见下方 GROUP_OF）：
+ *   PRAISE_API_URL_1 / PRAISE_API_TOKEN_1 / PRAISE_API_MODEL_1   第 1 组
+ *   PRAISE_API_URL_2 / PRAISE_API_TOKEN_2 / PRAISE_API_MODEL_2   第 2 组
+ *   每一项都可以不填：不填就沿用上面的默认值。某组请求失败时，自动改用默认接口再试一次。
  *
  * 只依赖 Node 18+ 自带的模块和 fetch，不需要 npm install 任何包。
  */
@@ -17,9 +22,19 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.env.PORT) || 3000;
-const API_URL = (process.env.PRAISE_API_URL || '').trim();
-const API_TOKEN = (process.env.PRAISE_API_TOKEN || '').trim();
-const API_MODEL = (process.env.PRAISE_API_MODEL || '').trim();
+const env = k => (process.env[k] || '').trim();
+const DEFAULT_API = { url: env('PRAISE_API_URL'), token: env('PRAISE_API_TOKEN'), model: env('PRAISE_API_MODEL') };
+
+/* 分组：两组风格互相错开，这样每轮抽到的人大概率来自不同模型 */
+const GROUP_OF = { xing: 1, mo: 1, rin: 1, suan: 1, po: 1, tuan: 2, tie: 2, bo: 2, miao: 2 };
+function apiFor(g) {
+  const url = env(`PRAISE_API_URL_${g}`), token = env(`PRAISE_API_TOKEN_${g}`), model = env(`PRAISE_API_MODEL_${g}`);
+  if (url) return { url, token, model };                       // 这组有自己的地址：只用这组的令牌和模型
+  return { url: DEFAULT_API.url, token: token || DEFAULT_API.token, model: model || DEFAULT_API.model };
+}
+const GROUP_API = { 1: apiFor(1), 2: apiFor(2) };
+const API_ON = Object.values(GROUP_API).some(a => a.url);
+const sameApi = (a, b) => a.url === b.url && a.token === b.token && a.model === b.model;
 
 /* ---------- 人设（放在服务端，防止别人借接口当通用聊天机器人） ---------- */
 /* 夸夸浓度 0～10：玩家在设置里滑动调节。越高越浮夸，越低越冷静客观、越有建议性 */
@@ -128,15 +143,29 @@ async function praise(bot, text, context, name, level, replyTo) {
     max_tokens: tone.tokens,
     temperature: level <= 4 ? 0.8 : 0.95,
   };
-  if (API_MODEL) body.model = API_MODEL;
+  const group = GROUP_OF[bot] || 1, api = GROUP_API[group];
+  try {
+    return { ...(await callApi(api, body, names[bot], tone.cap)), group };
+  } catch (e) {
+    // 这组的模型或地址出问题（比如额度到期）时，用默认接口再试一次
+    if (!DEFAULT_API.url || sameApi(api, DEFAULT_API)) throw e;
+    console.warn(`[praise] 第 ${group} 组失败（${e.message}），改用默认接口`);
+    return { ...(await callApi(DEFAULT_API, body, names[bot], tone.cap)), group: 0 };
+  }
+}
+
+async function callApi(api, base, name, cap) {
+  if (!api.url) throw new Error('no url');
+  const body = { ...base };
+  if (api.model) body.model = api.model;
   const headers = { 'Content-Type': 'application/json' };
-  if (API_TOKEN) headers.Authorization = `Bearer ${API_TOKEN}`;
-  const r = await fetch(API_URL, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
+  if (api.token) headers.Authorization = `Bearer ${api.token}`;
+  const r = await fetch(api.url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`upstream ${r.status}`);
   const d = await r.json();
-  const reply = clean(d.reply, names[bot], tone.cap);
+  const reply = clean(d.reply, name, cap);
   if (!reply) throw new Error('empty reply');
-  return { reply, model: d.usedModel || '' };
+  return { reply, model: d.usedModel || api.model || '' };
 }
 
 /* ---------- 路由 ---------- */
@@ -160,10 +189,10 @@ const server = http.createServer(async (req, res) => {
     return fs.readFile(SHARE, (err, buf) => err ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf, 'image/png', { 'Cache-Control': 'public, max-age=86400' }));
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return send(res, 200, { ok: true, api: !!API_URL });
+    return send(res, 200, { ok: true, api: API_ON });
   }
   if (req.method === 'POST' && url.pathname === '/api/praise') {
-    if (!API_URL) return send(res, 503, { error: 'api not configured' });
+    if (!API_ON) return send(res, 503, { error: 'api not configured' });
     if (!allow(ip)) return send(res, 429, { error: 'too many requests' });
     let data;
     try { data = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: 'bad request' }); }
@@ -178,7 +207,7 @@ const server = http.createServer(async (req, res) => {
     const t0 = Date.now();
     try {
       const out = await praise(bot, text, context, name, level, replyTo);
-      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''} L${level} ${Date.now() - t0}ms ${out.model}`);
+      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''} L${level} G${out.group} ${Date.now() - t0}ms ${out.model}`);
       return send(res, 200, out);
     } catch (e) {
       console.warn(`[praise] ${bot} failed after ${Date.now() - t0}ms: ${e.message}`);
@@ -188,4 +217,10 @@ const server = http.createServer(async (req, res) => {
   send(res, 404, { error: 'not found' });
 });
 
-server.listen(PORT, () => console.log(`AI 夸夸群 running on :${PORT}  (AI 接口${API_URL ? '已配置' : '未配置，全部使用模板回复'})`));
+server.listen(PORT, () => {
+  console.log(`AI 夸夸群 running on :${PORT}  (AI 接口${API_ON ? '已配置' : '未配置，只有兜底话'})`);
+  for (const g of [1, 2]) {   // 只打印是否独立配置和模型名，不打印地址和令牌
+    const a = GROUP_API[g], who = Object.keys(GROUP_OF).filter(k => GROUP_OF[k] === g).map(k => NAMES[k]).join('、');
+    console.log(`  第 ${g} 组（${who}）：${env('PRAISE_API_URL_' + g) ? '独立地址' : '默认地址'}，模型 ${a.model || '自动'}`);
+  }
+});
