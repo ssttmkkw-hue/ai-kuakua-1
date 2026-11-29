@@ -167,11 +167,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 /* 输入区 */
 .composer{position:relative;z-index:3;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:8px 12px;
   background:linear-gradient(to top,rgba(14,5,30,.94),rgba(14,5,30,.6));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--line)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.chips{display:flex;gap:6px;padding-bottom:9px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;white-space:nowrap;font-size:12.5px;padding:6px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
+.chip{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:6px 5px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
 .chip:active{transform:scale(.94)}
-.chip.mega{color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
+.chip.mega{flex:0 0 auto;padding:6px 10px;color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
 .input-row{display:flex;align-items:center;gap:8px}
 .mega-btn{position:relative;width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}
 .mega-btn svg{width:22px;height:22px;position:relative;z-index:1}
@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes sweep{60%,100%{left:130%}}
 
 /* ========== 开屏 ========== */
-#splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);
+#splash{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);
   padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:24px;
   background:radial-gradient(60% 45% at 50% 42%,rgba(120,40,200,.35),transparent 70%),rgba(11,4,24,.55)}
 #splash.out{animation:spOut .9s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
@@ -200,13 +200,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes breathe{50%{transform:scale(1.15);opacity:.75}}
 .orbit{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.16);animation:spin 28s linear infinite}
 .orbit.o2{inset:13%;border-style:solid;border-color:rgba(255,211,110,.14);animation-duration:40s;animation-direction:reverse}
-.sp-center{position:relative;text-align:center;white-space:nowrap;animation:titleIn 1.4s cubic-bezier(.2,1.3,.3,1) both}
+.sp-center{position:relative;z-index:2;text-align:center;white-space:nowrap;animation:titleIn 1.4s cubic-bezier(.2,1.3,.3,1) both}
 @keyframes titleIn{from{opacity:0;transform:scale(.5);filter:blur(12px)}}
 .sp-eyebrow{margin:0 0 4px;font-size:10.5px;letter-spacing:.42em;color:rgba(255,211,110,.8);text-transform:uppercase;padding-left:.42em}
-.sp-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(64px,21vw,104px);line-height:1;letter-spacing:.04em;
+.sp-title{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(70px,23vw,112px);line-height:1.02;letter-spacing:.04em;
   background:linear-gradient(100deg,#fff 0%,#fff1b0 20%,#ffd36e 38%,#ff8fc8 56%,#fff 70%,#ffd36e 85%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 0 rgba(150,30,110,.75)) drop-shadow(0 0 28px rgba(255,190,100,.55));animation:shine 4s linear infinite}
-.sp-ai{display:inline-block;margin-top:10px;font-size:12px;letter-spacing:.2em;padding:3px 12px 3px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.25);color:var(--ink)}
+.rays{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,222,140,.16) 0deg 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 26%,transparent 62%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 26%,transparent 62%);animation:raySpin 40s linear infinite}
+@keyframes raySpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* 开屏飘起的夸夸气泡 */
+.sp-float{position:absolute;left:-28%;right:-28%;top:-10%;bottom:-6%;pointer-events:none;z-index:1}
+.fb{position:absolute;padding:4px 12px;border-radius:14px 14px 14px 4px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 70%,transparent),color-mix(in srgb,var(--c2) 60%,transparent));
+  box-shadow:0 0 18px -4px var(--c1),inset 0 1px 0 rgba(255,255,255,.35);animation:floatUp 4.2s ease-out forwards}
+.fb.r{border-radius:14px 14px 4px 14px}
+@keyframes floatUp{0%{opacity:0;transform:translateY(16px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:.9}100%{opacity:0;transform:translateY(-70px) scale(.92)}}
+.tw{position:absolute;width:18px;height:18px;transform:scale(var(--s,1));animation:twk 2.4s ease-in-out infinite;z-index:1}
+.tw::before{content:"";position:absolute;inset:0;background:#fff6c2;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px #ffd36e)}
+@keyframes twk{50%{opacity:.25;transform:scale(calc(var(--s,1) * .55)) rotate(45deg)}}
 .sp-sub{margin:0;text-align:center;font-size:14px;line-height:1.9;color:var(--ink-dim);animation:fadeUp 1s .6s both}
 .sp-sub b{color:var(--ink);font-weight:600}
 #enterBtn{position:relative;overflow:hidden;height:58px;padding:0 38px;border-radius:29px;font-family:var(--f-display);font-size:21px;color:#3a0d22;letter-spacing:.06em;
@@ -313,7 +326,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #posterModal .pm-row a{color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
 #posterModal .pm-wait{font-size:14px;color:var(--ink-dim)}
 @media (prefers-reduced-motion: reduce){
-  .blob,.orbit,.av,.av::before,.av::after,.face *,.send::after,#enterBtn::after{animation:none!important}
+  .blob,.orbit,.rays,.tw,.fb,.av,.av::before,.av::after,.face *,.send::after,#enterBtn::after{animation:none!important}
   #app.shake{animation:none}
 }
 </style>
@@ -353,11 +366,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <footer class="composer">
     <div class="chips" id="chips">
       <button class="chip mega" type="button" data-mega="1" data-text="全员爆夸我！">全员爆夸我！</button>
-      <button class="chip" type="button" data-text="今天我按时起床了">今天我按时起床了</button>
-      <button class="chip" type="button" data-text="加班到十点才下班">加班到十点才下班</button>
-      <button class="chip" type="button" data-text="考试终于过了！">考试终于过了！</button>
-      <button class="chip" type="button" data-text="我好像胖了三斤">我好像胖了三斤</button>
-      <button class="chip" type="button" data-text="我吃了一整碗饭">我吃了一整碗饭</button>
     </div>
     <form class="input-row" id="form" autocomplete="off">
       <button class="mega-btn" id="megaBtn" type="button" aria-pressed="false" aria-label="超级夸夸模式">
@@ -371,12 +379,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 <div id="splash">
   <div class="stage" id="stage">
+    <div class="rays"></div>
     <div class="core"></div>
+    <div class="sp-float" id="spFloat"></div>
+    <i class="tw" style="left:4%;top:16%"></i><i class="tw" style="right:6%;top:24%;--s:.7;animation-delay:-.6s"></i><i class="tw" style="left:12%;bottom:12%;--s:.55;animation-delay:-1.2s"></i><i class="tw" style="right:14%;bottom:6%;--s:.85;animation-delay:-1.8s"></i>
     <div class="orbit o2"></div>
     <div class="sp-center">
       <p class="sp-eyebrow">Praise Club</p>
-      <h2 class="sp-title">夸夸群</h2>
-      <span class="sp-ai">5 位 AI 已就位</span>
+      <h2 class="sp-title">夸夸<br>群</h2>
     </div>
   </div>
   <p class="sp-sub" id="spSub">你说的每一句话<br>都会收到 <b>五种风格</b> 的花式夸奖</p>
@@ -1412,7 +1422,7 @@ async function onSend(raw, mega = state.mega) {
   if (state.energy >= 100) { await sleep(2300); await levelUp(); }
   addPosterBtn({ user: text, name: displayName(), replies: said, stamp: mega ? '全员爆夸' : pick(STAMPS[cat]) });
   if (state.history.length > 40) state.history = state.history.slice(-40);
-  persist();
+  persist(); refreshChips();
   state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
 }
 
@@ -1651,6 +1661,29 @@ sheet.addEventListener('click', e => {
 $('#fxRand').addEventListener('click', () => { SFX.init(); shuffle(fxKeys).slice(0, 3).forEach((k, i) => setTimeout(() => play(k), i * 450)); });
 
 /* ---------- 开屏 & 入群 ---------- */
+/* 快捷短句：每轮随机换一批，保证一行放得下 */
+const CHIP_POOL = ['按时起床了', '加班到十点', '考试过了！', '胖了三斤', '被领导批评', '吃了顿好的', '跑了五公里', '今天好累', '面试被拒了', '学会做饭了', '早睡了一次', '收拾了房间', '喝了八杯水', '拿到工资了', '失恋了', '准时下班了'];
+function refreshChips() {
+  const box = $('#chips'), mega = box.querySelector('.mega');
+  box.querySelectorAll('.chip:not(.mega)').forEach(c => c.remove());
+  for (const t of shuffle(CHIP_POOL).slice(0, innerWidth < 385 ? 2 : 3)) {   // 窄屏放 2 句
+    const c = document.createElement('button'); c.className = 'chip'; c.type = 'button'; c.dataset.text = t; c.textContent = t; box.appendChild(c);
+  }
+  mega && box.prepend(mega);
+}
+refreshChips();
+
+/* 开屏装饰：夸夸气泡轮流飘起 */
+const FLOAT_WORDS = ['太棒了！', '绝绝子', 'YYDS', '宝藏本藏', '你超棒', '封神！', '爱了爱了', '天花板', '好厉害', '666', '神仙下凡', 'respect'];
+let floatSide = 0;
+const floatTimer = setInterval(() => {
+  const box = $('#spFloat'); if (!box || document.hidden) return;
+  const b = pick(BOTS), el = document.createElement('div'), left = floatSide++ % 2 === 0;
+  el.className = 'fb' + (left ? '' : ' r'); el.textContent = pick(FLOAT_WORDS);
+  el.style.cssText = `${style(b)};${left ? 'left' : 'right'}:${rand(0, 22).toFixed(1)}%;top:${rand(8, 70).toFixed(1)}%`;
+  box.appendChild(el); el.addEventListener('animationend', () => el.remove());
+}, 900);
+
 let splashTimer = setInterval(() => { if (!document.hidden) FX.fireworks(1); }, 1300);
 setTimeout(() => FX.fireworks(2, 400), 700);
 
@@ -1713,7 +1746,7 @@ $('#enterBtn').addEventListener('click', async () => {
   NICK.v = $('#nick').value.replace(/\s+/g, '').slice(0, 10); store.set('nick', NICK.v);
   $('#nick').blur();
   SFX.forceOn(); paintSound(); SFX.chime();
-  clearInterval(splashTimer);
+  clearInterval(splashTimer); clearInterval(floatTimer);
   $('#splash').classList.add('out');
   SCREEN.flash(); FX.fireworks(5, 160); FX.confetti(80);
   setTimeout(() => $('#splash').remove(), 950);
