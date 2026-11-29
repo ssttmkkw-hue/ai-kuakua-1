@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+/* 分享缩略图（600×600）。修改后用 Playwright 截图生成 ../share.png，见 README */
+html,body{margin:0;background:#0b0418}
+.card{position:relative;width:600px;height:600px;overflow:hidden;display:grid;place-items:center;font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;
+  background:radial-gradient(70% 60% at 50% 40%,#4a1a8a 0%,#1a0838 60%,#0b0418 100%)}
+.glow{position:absolute;inset:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,211,110,.55),rgba(255,95,168,.25) 45%,transparent 70%);filter:blur(16px)}
+.ring{position:absolute;inset:60px;border-radius:50%;border:2px dashed rgba(255,255,255,.18)}
+.orb{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;box-shadow:0 0 34px -2px var(--c1),inset 0 2px 0 rgba(255,255,255,.5);
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),transparent 42%),linear-gradient(140deg,var(--c1),var(--c2))}
+.t{position:relative;text-align:center}
+.t b{display:block;font-weight:400;font-size:124px;line-height:1;background:linear-gradient(100deg,#fff,#fff1b0 25%,#ffd36e 45%,#ff8fc8 70%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(150,30,110,.8)) drop-shadow(0 0 30px rgba(255,190,100,.6))}
+.t span{display:inline-block;margin-top:18px;font-size:30px;color:#fff;padding:6px 22px;border-radius:99px;background:rgba(20,6,40,.5);border:2px solid rgba(255,211,110,.6)}
+.s{position:absolute;color:#fff6c2;font-size:28px}
+</style></head><body>
+<div class="card">
+  <div class="glow"></div><div class="ring"></div>
+  <div class="orb" style="--c1:#ff5fa8;--c2:#b06bff;left:257px;top:22px">星</div>
+  <div class="orb" style="--c1:#7cc4ff;--c2:#5b5bff;right:30px;top:200px">墨</div>
+  <div class="orb" style="--c1:#3ef0d0;--c2:#3a8bff;right:100px;bottom:40px">算</div>
+  <div class="orb" style="--c1:#ffb27a;--c2:#ff6f91;left:100px;bottom:40px">团</div>
+  <div class="orb" style="--c1:#ffcf3f;--c2:#ff5a36;left:30px;top:200px">铁</div>
+  <div class="s" style="left:150px;top:120px">✦</div><div class="s" style="right:150px;top:110px;font-size:20px">✦</div><div class="s" style="right:190px;bottom:150px;font-size:18px">✦</div>
+  <div class="t"><b>夸夸群</b><span>AI 花式夸你</span></div>
+</div>
+</body></html>

@@ -6,6 +6,12 @@
 <!--ARTIFACT-START-->
 <title>AI 夸夸群</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="说什么都会被花式夸奖！五位 AI 夸夸师在线，专治各种不开心。">
+<meta property="og:title" content="AI 夸夸群">
+<meta property="og:description" content="说什么都会被花式夸奖！五位 AI 夸夸师在线，专治各种不开心。">
+<meta property="og:image" content="__ORIGIN__/share.png">
+<meta itemprop="name" content="AI 夸夸群">
+<meta itemprop="image" content="__ORIGIN__/share.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
@@ -189,12 +195,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   background:radial-gradient(60% 45% at 50% 42%,rgba(120,40,200,.35),transparent 70%),rgba(11,4,24,.55)}
 #splash.out{animation:spOut .9s cubic-bezier(.6,0,.4,1) forwards;pointer-events:none}
 @keyframes spOut{to{opacity:0;transform:scale(1.25);filter:blur(10px)}}
-.stage{position:relative;width:min(80vw,330px);aspect-ratio:1;max-width:100%;display:grid;place-items:center}
+.stage{--stage:min(78vw,330px,38vh);position:relative;width:var(--stage);aspect-ratio:1;max-width:100%;display:grid;place-items:center}
 .core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,211,110,.55),rgba(255,95,168,.25) 45%,transparent 70%);filter:blur(10px);animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.15);opacity:.75}}
 .orbit{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.16);animation:spin 28s linear infinite}
 .orbit.o2{inset:13%;border-style:solid;border-color:rgba(255,211,110,.14);animation-duration:40s;animation-direction:reverse}
-.orb{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;transform:rotate(var(--a)) translateX(min(40vw,165px)) rotate(calc(-1 * var(--a)))}
+.orb{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;transform:rotate(var(--a)) translateX(calc(var(--stage) / 2)) rotate(calc(-1 * var(--a)))}
 .orb > span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-family:var(--f-display);font-size:24px;color:#fff;
   background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 26px -2px var(--c1),inset 0 1px 0 rgba(255,255,255,.5);animation:spin 28s linear infinite reverse}
 .sp-center{position:relative;text-align:center;animation:titleIn 1.4s cubic-bezier(.2,1.3,.3,1) both}
@@ -288,6 +294,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .fx-grid button small{font-size:10.5px;color:var(--ink-dim)}
 .sheet-rand{width:100%;margin-top:10px;font-family:var(--f-display);font-size:17px;color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
 
+/* 开屏昵称 */
+.sp-name{display:flex;align-items:center;gap:10px;width:min(270px,100%);height:48px;padding:0 6px 0 18px;border-radius:24px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,211,110,.35);box-shadow:0 0 24px rgba(255,190,120,.12);animation:fadeUp 1s .75s both}
+.sp-name span{font-family:var(--f-display);font-size:15px;color:var(--gold);white-space:nowrap}
+.sp-name input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;color:var(--ink);font-size:16px;font-family:inherit;text-align:center}
+.sp-name input::placeholder{color:rgba(255,236,248,.45)}
+.sp-name:focus-within{border-color:rgba(255,211,110,.9);box-shadow:0 0 0 3px rgba(255,211,110,.18),0 0 26px rgba(255,211,110,.3)}
+/* 海报 */
+.poster-btn{align-self:center;display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;font-size:13.5px;font-weight:600;color:#2b1200;
+  background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite,fadeUp .5s ease both;box-shadow:0 6px 22px -8px rgba(255,180,90,.9)}
+.poster-btn svg{width:16px;height:16px}
+#posterModal{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-bottom,0px));
+  background:rgba(6,2,14,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#posterModal .pm-img{max-width:100%;max-height:72vh;overflow:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,211,110,.3)}
+#posterModal .pm-img img{display:block;width:min(360px,86vw);height:auto}
+#posterModal p{margin:0;font-size:14px;color:var(--gold);font-family:var(--f-display);letter-spacing:.06em}
+#posterModal .pm-row{display:flex;gap:10px}
+#posterModal .pm-row a,#posterModal .pm-row button{height:42px;padding:0 22px;border-radius:21px;display:grid;place-items:center;font-size:14px;text-decoration:none;color:var(--ink);background:var(--glass);border:1px solid var(--line)}
+#posterModal .pm-row a{color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
+#posterModal .pm-wait{font-size:14px;color:var(--ink-dim)}
 @media (prefers-reduced-motion: reduce){
   .blob,.orbit,.orb>span,.av,.av::before,.av::after,.face *,.send::after,#enterBtn::after{animation:none!important}
   #app.shake{animation:none}
@@ -295,6 +322,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 </style>
 </head>
 <body>
+<div style="display:none"><img src="share.png" width="600" height="600" alt=""></div>
 
 <div class="sky" aria-hidden="true">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -356,8 +384,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     </div>
   </div>
   <p class="sp-sub" id="spSub">你说的每一句话<br>都会收到 <b>五种风格</b> 的花式夸奖</p>
+  <label class="sp-name" for="nick"><span>群昵称</span><input id="nick" type="text" maxlength="10" placeholder="我" autocomplete="nickname" enterkeyhint="go"></label>
   <button id="enterBtn" type="button">进群，接受夸夸</button>
-  <p class="sp-hint">打开声音，效果更炸</p>
+  <p class="sp-hint">进群自动开启音效，效果更炸</p>
 </div>
 
 <div id="fxLayer" aria-hidden="true">
@@ -565,6 +594,7 @@ const SFX = (() => {
   return {
     init, get on() { return on; },
     toggle() { on = !on; store.set('sound', on); if (on) init(); return on; },
+    forceOn() { on = true; store.set('sound', true); init(); },
     pop() { if (!ok()) return; const t = ac.currentTime; tone(620, t, .14, 'sine', .14, 1240); tone(1860, t + .04, .12, 'triangle', .05); },
     send() { if (!ok()) return; tone(420, ac.currentTime, .12, 'triangle', .1, 840); },
     chime() { if (!ok() || !gate('chime', 200)) return; const t = ac.currentTime; [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * .07, .6, 'triangle', .07)); },
@@ -1130,7 +1160,7 @@ fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).th
 async function apiReply(bot, text, context) {
   const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 18000);
   try {
-    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context }), signal: ctrl.signal });
+    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v }), signal: ctrl.signal });
     if (!r.ok) return null;
     const d = await r.json();
     return d && typeof d.reply === 'string' && d.reply.trim() ? esc(d.reply.trim()) : null;
@@ -1140,6 +1170,11 @@ function classify(text) {
   for (const k of ['sad', 'win', 'daily']) if (CATS[k].test(text)) return k;
   return 'any';
 }
+/* ---------- 昵称：不填就是「我」，填了 AI 和模板都会叫你的名字 ---------- */
+const NICK = { v: String(store.get('nick', '') || '') };
+const displayName = () => NICK.v || '我';
+const withName = (s, p = .35) => NICK.v && Math.random() < p ? `${esc(NICK.v)}，${s}` : s;
+
 const lastPick = {};
 function presetReply(bot, text, cat) {
   let t = text.trim().replace(/\s+/g, ' ').replace(/[。！!？?～~，,.]+$/, '').replace(/\*/g, '＊');
@@ -1147,7 +1182,7 @@ function presetReply(bot, text, cat) {
   const pool = bot.lines[cat].concat(cat === 'any' ? [] : bot.lines.any.slice(0, 1));
   let i; do { i = Math.random() * pool.length | 0; } while (pool.length > 1 && i === lastPick[bot.id]);
   lastPick[bot.id] = i;
-  return pool[i].replace('{t}', esc(t));
+  return withName(pool[i].replace('{t}', esc(t)));
 }
 /* 获取回复：api 角色先试真 AI，失败退回模板。返回可含 **高亮** 的安全文本 */
 async function getReply(bot, text, cat, context) {
@@ -1220,7 +1255,7 @@ const botHTML = (bot, inner, typing) => `<div class="msg bot${typing ? ' typing'
 function addTime(at = Date.now()) { return record(addEl(`<div class="time">${timeLabel(at)}</div>`), { t: 'time', at }); }
 function addSys(html, bot, cls = '') { return record(addEl(`<div class="sys ${cls}" ${bot ? `style="${style(bot)}"` : ''}>${bot ? '<i class="d"></i>' : ''}<span>${html}</span></div>`), { t: 'sys', html, bot: bot && bot.id, cls }); }
 function addUser(text) {
-  return record(addEl(`<div class="msg me"><div class="mbody"><div class="bubble">${esc(text)}</div></div><div class="av me"><span>我</span></div></div>`), { t: 'me', text });
+  return record(addEl(`<div class="msg me"><div class="mbody"><div class="bubble">${esc(text)}</div></div><div class="av me"><span>${esc(Array.from(displayName())[0])}</span></div></div>`), { t: 'me', text });
 }
 function addTyping(bot) {
   const el = addEl(botHTML(bot, '<i></i><i></i><i></i>', true));
@@ -1297,6 +1332,7 @@ async function onSend(raw, mega = state.mega) {
   SFX.init();
   state.busy = true; sendBtn.disabled = true; sendBtn.textContent = '夸夸中';
   input.value = '';
+  chat.querySelectorAll('.poster-btn').forEach(b => b.remove());
   const u = addUser(text); SFX.send();
   setTimeout(() => {
     const r = u.querySelector('.bubble').getBoundingClientRect();
@@ -1322,8 +1358,10 @@ async function onSend(raw, mega = state.mega) {
   for (const bot of slow) { const w = getReply(bot, text, cat, context).then(r => ({ w, bot, r })); live.add(w); }
 
   let combo = 0;
+  const said = [];   // 本轮发言，用于接话和海报
   const show = async (el, bot, reply) => {
     reveal(el, bot, reply);
+    said.push({ id: bot.id, text: reply });
     state.history.push({ role: bot.id, text: reply });
     botFx(bot, mega);
     SCREEN.combo(++combo);
@@ -1349,6 +1387,23 @@ async function onSend(raw, mega = state.mega) {
     await show(el, bot, r);
   }
 
+  /* 群友接话：约一半的轮次（超级模式必定）有一位接上一位的话 */
+  if (said.length >= 2 && (mega || Math.random() < .45)) {
+    const target = BOTS.find(b => b.id === said[said.length - 1].id);
+    const responder = pick(BOTS.filter(b => b !== target));
+    const line = chimeLine(responder, target, cat);
+    if (line) {
+      await sleep(rand(250, 450));
+      const el = addTyping(responder);
+      await sleep(rand(550, 800));
+      reveal(el, responder, line);
+      said.push({ id: responder.id, text: line });
+      state.history.push({ role: responder.id, text: line });
+      SCREEN.combo(++combo); setEnergy(state.energy + 3);
+      await sleep(500);
+    }
+  }
+
   await sleep(300);
   if (mega) {
     SCREEN.flash(); FX.show(3600); SCREEN.frame(); SCREEN.rays();
@@ -1360,9 +1415,195 @@ async function onSend(raw, mega = state.mega) {
   state.round++;
 
   if (state.energy >= 100) { await sleep(2300); await levelUp(); }
+  addPosterBtn({ user: text, name: displayName(), replies: said, stamp: mega ? '全员爆夸' : pick(STAMPS[cat]) });
   if (state.history.length > 40) state.history = state.history.slice(-40);
   persist();
   state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
+}
+
+/* ---------- 群友接话（模板，不消耗 AI 额度）：{who} 换成被接话的人 ---------- */
+const CHIME = {
+  tie: {
+    any: ['{who}说得太对了！我再补一句：**你就是最靓的仔**！', '{who}这话整得明明白白！老铁双手赞成，**必须的**！', '{who}夸得好！我嘴笨，就送你一句：**666**！'],
+    sad: ['{who}说得在理！老铁也挺你，**有啥事咱一起扛**！', '{who}说到我心坎里了！别怕，**咱群给你撑腰**！'],
+    to: { mo: '墨白这词儿整得好！我没念过几天书，就一句：**牛！**', suan: '阿算算得明明白白！公式我不懂，但**你就是最牛的**！' },
+  },
+  suan: {
+    any: ['经核实，{who}的夸奖准确率 **100%**，我附议。', '补充数据：{who}刚才那句，被判定为**本日最佳夸奖**。', '{who}的结论已通过同行评审，**结论成立**。'],
+    sad: ['我同意{who}。补充一句：你的坚持，**数据都看得见**。', '{who}说得对。低谷只是暂时的，**上升趋势已确认**。'],
+    to: { xing: '星星的夸张系数偏高，但经我复核，**结论依然成立**。', tie: '老铁的音量超标 30 分贝，但内容**准确无误**。' },
+  },
+  xing: {
+    any: ['{who}说出了我的心声！！我再尖叫一次：**你最棒**！！', '啊啊啊{who}夸得太好了，我要**原地鼓掌一百下**！'],
+    sad: ['{who}说得太对了！你已经**超级超级勇敢**了！', '{who}说得我都想哭了，你真的**值得被好好爱着**！'],
+    to: { tuan: '团团说得我都要哭了！！你值得**全世界的抱抱**！！', mo: '墨白好有文化！我只会说：**你美得像一首诗**！！' },
+  },
+  mo: {
+    any: ['{who}所言极是。在下附和一句：**此人只应天上有**。', '{who}之言，深得我心。**善哉，善哉**。'],
+    sad: ['{who}所言甚是。**守得云开见月明**，你定能等到。', '{who}说得好。且放宽心，**春风终会渡玉门**。'],
+    to: { tie: '老铁快人快语，在下亦以为然：**君之风采，冠绝一时**。', suan: '阿算以数言之，在下以诗言之：**腹有诗书气自华**。' },
+  },
+  tuan: {
+    any: ['{who}说得对对对～团团也要**抱抱你**～', '团团同意{who}！你就是**全世界最棒的宝宝**～'],
+    sad: ['团团也同意{who}～**抱抱你，不难过哦**～', '{who}说得好暖呀～团团把**软乎乎的抱抱**也送给你～'],
+    to: { tie: '老铁嗓门好大呀～不过团团也同意，**你超棒的**！', xing: '星星好激动呀～团团也要给你**一百朵小红花**～' },
+  },
+};
+function chimeLine(responder, target, cat) {
+  const c = CHIME[responder.id]; if (!c) return null;
+  if (cat !== 'sad' && c.to && c.to[target.id] && Math.random() < .6) return c.to[target.id];
+  return pick(cat === 'sad' ? c.sad : c.any).replace('{who}', target.name);
+}
+
+/* =====================================================================
+ *  夸夸海报：把这一轮夸奖画成一张竖版长图，长按保存发朋友圈
+ * ===================================================================== */
+const POSTER = (() => {
+  const W = 1080, PAD = 72, AV = 112, NAME_H = 46, FS = 40, LH = 62, BP = 34, GAP = 34;
+  const BW = W - PAD * 2 - AV - 28;                // 气泡宽度
+  const DISPLAY = '"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif';
+  const BODY = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif';
+  const unesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+  const NO_HEAD = '，。！？、；：）」』”…～,.!?;:)';
+
+  /* 带 **高亮** 的文字按宽度折行，返回 [[{t,hl}...], ...] */
+  function wrap(ctx, text, maxW, font) {
+    ctx.font = font; const lines = [[]]; let w = 0;
+    unesc(text).split('**').forEach((seg, i) => {
+      for (const ch of Array.from(seg)) {
+        const cw = ctx.measureText(ch).width;
+        if (w + cw > maxW && w > 0 && !NO_HEAD.includes(ch)) { lines.push([]); w = 0; }
+        const L = lines[lines.length - 1], last = L[L.length - 1];
+        if (last && last.hl === (i % 2 === 1)) last.t += ch; else L.push({ t: ch, hl: i % 2 === 1 });
+        w += cw;
+      }
+    });
+    return lines.filter(l => l.length);
+  }
+  function drawLines(ctx, lines, x, y, lh, font, color, hl) {
+    ctx.font = font; ctx.textBaseline = 'top';
+    lines.forEach((L, i) => { let cx = x; for (const r of L) { ctx.fillStyle = r.hl ? hl : color; ctx.fillText(r.t, cx, y + i * lh); cx += ctx.measureText(r.t).width; } });
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function load(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+  function avatar(bot) {
+    const f = typeof FACES !== 'undefined' && FACES[bot.id];
+    const inner = f ? f() : `<text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff">${bot.glyph}</text>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -12 80 84" width="280" height="294"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bot.c1}"/><stop offset="1" stop-color="${bot.c2}"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/>${inner}</svg>`;
+    return load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  }
+  /* 二维码：只在正式网址上生成（本地文件、预览环境里跳过） */
+  function qrcode() {
+    const ok = /^https?:$/.test(location.protocol) && window.self === window.top && !/^(localhost|127\.)/.test(location.hostname);
+    if (!ok) return Promise.resolve(null);
+    const make = () => { try { return new QRious({ value: location.origin + '/', size: 360, level: 'M', background: '#ffffff', foreground: '#1a0b33' }).canvas; } catch (e) { return null; } };
+    if (window.QRious) return Promise.resolve(make());
+    return new Promise(res => {
+      const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
+      s.onload = () => res(make()); s.onerror = () => res(null); document.head.appendChild(s);
+      setTimeout(() => res(window.QRious ? make() : null), 5000);
+    });
+  }
+
+  async function render(round) {
+    try { await document.fonts.load(`80px ${DISPLAY}`, 'AI夸夸群' + round.stamp); } catch (e) {}
+    const c = document.createElement('canvas'), ctx = c.getContext('2d');
+    const userFont = `600 46px ${BODY}`, botFont = `${FS}px ${BODY}`;
+    const userLines = wrap(ctx, round.user.replace(/\*/g, '＊'), W - PAD * 2 - 96 - 30, userFont);
+    const items = round.replies.map(r => ({ ...r, bot: BOTS.find(b => b.id === r.id) })).filter(r => r.bot)
+      .map(r => ({ ...r, lines: wrap(ctx, r.text, BW - BP * 2 - FS * .6, botFont) }));
+    const [faces, qr] = await Promise.all([Promise.all(items.map(r => avatar(r.bot))), qrcode()]);
+
+    // 先算总高度
+    const HEAD = 300, userH = 70 + userLines.length * 66 + 80;
+    let y = HEAD + userH + 60;
+    const tops = items.map(r => { const top = y; y += NAME_H + r.lines.length * LH + BP * 2 + GAP; return top; });
+    const footTop = y + 20, H = footTop + 360;
+    c.width = W; c.height = H;
+
+    // 背景
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#2b0f57'); bg.addColorStop(.35, '#140728'); bg.addColorStop(.75, '#1a0838'); bg.addColorStop(1, '#3a0b3f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    for (const [x, yy, r, col] of [[120, 160, 420, 'rgba(255,79,184,.28)'], [980, 520, 480, 'rgba(91,77,255,.26)'], [200, H - 300, 520, 'rgba(255,179,71,.18)']]) {
+      const g = ctx.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    for (let i = 0; i < 160; i++) { ctx.globalAlpha = Math.random() * .7 + .2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2.2 + .4, 0, 6.283); ctx.fill(); }
+    ctx.globalAlpha = 1;
+
+    // 标题
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = `104px ${DISPLAY}`;
+    const tg = ctx.createLinearGradient(W / 2 - 260, 0, W / 2 + 260, 0); tg.addColorStop(0, '#fff3c4'); tg.addColorStop(.45, '#ffd36e'); tg.addColorStop(1, '#ff9ad0');
+    ctx.shadowColor = 'rgba(255,180,90,.6)'; ctx.shadowBlur = 30; ctx.fillStyle = tg; ctx.fillText('AI 夸夸群', W / 2, 92); ctx.shadowBlur = 0;
+    const d = new Date();
+    ctx.font = `32px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.7)';
+    ctx.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} · 今日份夸夸`, W / 2, 222);
+    ctx.textAlign = 'left';
+
+    // 玩家这句话
+    const uy = HEAD;
+    const ug = ctx.createLinearGradient(PAD, uy, W - PAD, uy + userH); ug.addColorStop(0, '#fff3b8'); ug.addColorStop(.5, '#ffd36e'); ug.addColorStop(1, '#ff9cc4');
+    rr(ctx, PAD, uy, W - PAD * 2, userH, 36); ctx.fillStyle = ug; ctx.fill();
+    ctx.font = `600 30px ${BODY}`; ctx.fillStyle = 'rgba(58,13,34,.7)'; ctx.fillText(`${round.name} 说`, PAD + 48, uy + 40);
+    drawLines(ctx, userLines, PAD + 48, uy + 92, 66, userFont, '#3a0d22', '#3a0d22');
+
+    // 每位 AI 的回复
+    items.forEach((r, i) => {
+      const top = tops[i], b = r.bot, bh = r.lines.length * LH + BP * 2, bx = PAD + AV + 28, by = top + NAME_H;
+      const g = ctx.createLinearGradient(PAD, top, PAD + AV, top + AV); g.addColorStop(0, b.c1); g.addColorStop(1, b.c2);
+      ctx.save(); ctx.shadowColor = rgba(b.c1, .7); ctx.shadowBlur = 26; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PAD + AV / 2, top + 10 + AV / 2, AV / 2, 0, 6.283); ctx.fill(); ctx.restore();
+      if (faces[i]) { const s = AV * 80 / 64; ctx.drawImage(faces[i], PAD + AV / 2 - s * 40 / 80, top + 10 + AV / 2 - s * 44 / 80, s, s * 84 / 80); }
+      ctx.font = `30px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.72)'; ctx.fillText(b.name, bx + 6, top + 4);
+      const bgG = ctx.createLinearGradient(bx, by, bx + BW, by + bh); bgG.addColorStop(0, rgba(b.c1, .3)); bgG.addColorStop(1, 'rgba(255,255,255,.06)');
+      rr(ctx, bx, by, BW, bh, 30); ctx.fillStyle = bgG; ctx.fill();
+      const st = ctx.createLinearGradient(bx, by, bx + BW, by + bh); st.addColorStop(0, b.c1); st.addColorStop(.5, 'rgba(255,255,255,.2)'); st.addColorStop(1, b.c2);
+      ctx.lineWidth = 3; ctx.strokeStyle = st; ctx.stroke();
+      drawLines(ctx, r.lines, bx + BP, by + BP + 2, LH, botFont, '#fff7fb', '#ffd36e');
+    });
+
+    // 底部：大字印章 + 二维码
+    ctx.strokeStyle = 'rgba(255,211,110,.3)'; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(PAD, footTop); ctx.lineTo(W - PAD, footTop); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(PAD + 200, footTop + 130); ctx.rotate(-.1);
+    ctx.font = `128px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const sg = ctx.createLinearGradient(0, -60, 0, 60); sg.addColorStop(0, '#fffbe0'); sg.addColorStop(.5, '#ffd36e'); sg.addColorStop(1, '#ff8a3d');
+    ctx.lineWidth = 10; ctx.strokeStyle = '#a8226e'; ctx.strokeText(round.stamp, 0, 6); ctx.fillStyle = sg; ctx.fillText(round.stamp, 0, 0);
+    ctx.restore();
+    ctx.font = `34px ${BODY}`; ctx.fillStyle = '#fff7fb'; ctx.textBaseline = 'top';
+    ctx.fillText(qr ? '扫码进群，说什么都被夸' : '来 AI 夸夸群，说什么都被夸', PAD, footTop + 236);
+    ctx.font = `28px ${BODY}`; ctx.fillStyle = 'rgba(255,236,248,.6)';
+    ctx.fillText('五位 AI 夸夸师 · 24 小时在线', PAD, footTop + 286);
+    if (qr) {
+      const q = 230, qx = W - PAD - q, qy = footTop + 56;
+      rr(ctx, qx - 16, qy - 16, q + 32, q + 32, 24); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.drawImage(qr, qx, qy, q, q);
+    }
+    return c.toDataURL('image/jpeg', .92);
+  }
+
+  async function open(round) {
+    let m = $('#posterModal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'posterModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', '夸夸海报');
+      document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
+    }
+    m.hidden = false;
+    m.innerHTML = '<div class="pm-wait">海报生成中…</div>';
+    SFX.sparkle();
+    const url = await render(round);
+    const canSave = window.self === window.top && !/MicroMessenger/i.test(navigator.userAgent);
+    m.innerHTML = `<div class="pm-img"><img src="${url}" alt="本轮夸夸海报"></div>
+      <p>长按图片保存，发到朋友圈</p>
+      <div class="pm-row">${canSave ? `<a href="${url}" download="夸夸海报.jpg">保存图片</a>` : ''}<button type="button" data-close>关闭</button></div>`;
+  }
+  return { open, render };
+})();
+
+function addPosterBtn(round) {
+  const el = addEl(`<button class="poster-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>生成夸夸海报 · 发朋友圈</button>`);
+  el.addEventListener('click', () => POSTER.open(round));
 }
 
 /* ---------- 交互绑定 ---------- */
@@ -1420,12 +1661,12 @@ setTimeout(() => FX.fireworks(2, 400), 700);
 
 async function intro() {
   addTime();
-  addSys('你已加入「AI 夸夸群」');
+  addSys(NICK.v ? `欢迎 <b>${esc(NICK.v)}</b> 加入「AI 夸夸群」` : '你已加入「AI 夸夸群」');
   for (const b of BOTS) { await sleep(260); addSys(`<b>${b.name}</b> 加入了群聊`, b); }
   await sleep(300);
   for (const b of BOTS) {
     const el = addTyping(b); await sleep(rand(500, 760));
-    reveal(el, b, b.welcome); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
+    reveal(el, b, withName(b.welcome, .5)); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
   }
   await sleep(400);
   SCREEN.rainbow(); SCREEN.stamp('欢迎入群', '—— 从现在起，你说什么都对 ——');
@@ -1458,13 +1699,15 @@ if (returning) {
   $('#enterBtn').textContent = '回到夸夸群';
   $('#spSub').innerHTML = '欢迎回来！<br>大家都还记得你上次说的话';
 }
+$('#nick').value = NICK.v;
+$('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#enterBtn').click(); } });
 
 async function welcomeBack() {
   if (Date.now() - (saved.at || 0) > 10 * 60e3) addTime();
-  addSys('欢迎回来！夸夸群一直在等你');
+  addSys(NICK.v ? `欢迎回来，<b>${esc(NICK.v)}</b>！夸夸群一直在等你` : '欢迎回来！夸夸群一直在等你');
   const b = pick(BOTS), el = addTyping(b);
   await sleep(700);
-  reveal(el, b, b.back); play(pick(b.fx), { list: b.danmaku, word: b.words && b.words[0] });
+  reveal(el, b, withName(b.back, .6)); play(pick(b.fx), { list: b.danmaku, word: b.words && b.words[0] });
   await sleep(600);
   SCREEN.rainbow(); SCREEN.stamp('欢迎回来', '—— 想你了 ——');
   state.busy = false; sendBtn.disabled = false;
@@ -1472,7 +1715,9 @@ async function welcomeBack() {
 
 $('#enterBtn').addEventListener('click', async () => {
   FS.enter();
-  SFX.init(); SFX.chime();
+  NICK.v = $('#nick').value.replace(/\s+/g, '').slice(0, 10); store.set('nick', NICK.v);
+  $('#nick').blur();
+  SFX.forceOn(); paintSound(); SFX.chime();
   clearInterval(splashTimer);
   $('#splash').classList.add('out');
   SCREEN.flash(); FX.fireworks(5, 160); FX.confetti(80);

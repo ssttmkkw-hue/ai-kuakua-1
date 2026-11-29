@@ -88,13 +88,14 @@ function clean(reply, name) {
   return s;
 }
 
-async function praise(bot, text, context) {
+async function praise(bot, text, context, name) {
   const names = { xing: '星星', mo: '墨白', suan: '阿算', tuan: '团团', tie: '老铁' };
+  const who = name ? `TA 的群昵称是「${name}」，可以自然地叫 TA 的昵称（不必每句都叫，不要加「同学」「先生」之类的后缀）。\n` : '';
   const before = context.length ? `（TA 之前在群里还说过：${context.map(c => `「${c}」`).join('、')}）\n` : '';
   const body = {
     messages: [
       { role: 'system', content: `${PERSONAS[bot]}\n\n${RULES}` },
-      { role: 'user', content: `${before}TA 现在说：「${text}」\n请你以${names[bot]}的身份回复一句夸奖。` },
+      { role: 'user', content: `${who}${before}TA 现在说：「${text}」\n请你以${names[bot]}的身份回复一句夸奖。` },
     ],
     max_tokens: 160,
     temperature: 0.95,
@@ -112,13 +113,23 @@ async function praise(bot, text, context) {
 
 /* ---------- 路由 ---------- */
 const INDEX = path.join(__dirname, 'index.html');
+const SHARE = path.join(__dirname, 'share.png');
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-    return fs.readFile(INDEX, (err, buf) => err ? send(res, 500, 'error', 'text/plain') : send(res, 200, buf, 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' }));
+    return fs.readFile(INDEX, 'utf8', (err, html) => {
+      if (err) return send(res, 500, 'error', 'text/plain');
+      // 分享卡片的图片必须是完整网址，按访问的域名替换占位符
+      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0];
+      const origin = `${proto}://${req.headers.host || 'localhost'}`.replace(/[^\w:/.\-]/g, '');
+      send(res, 200, html.replace(/__ORIGIN__/g, origin), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    });
+  }
+  if (req.method === 'GET' && url.pathname === '/share.png') {
+    return fs.readFile(SHARE, (err, buf) => err ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf, 'image/png', { 'Cache-Control': 'public, max-age=86400' }));
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return send(res, 200, { ok: true, api: !!API_URL });
@@ -130,11 +141,12 @@ const server = http.createServer(async (req, res) => {
     try { data = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: 'bad request' }); }
     const bot = String(data.bot || '');
     const text = clip(data.text, 120);
+    const name = clip(data.name, 10).replace(/[「」"'<>\\]/g, '');
     const context = (Array.isArray(data.context) ? data.context : []).slice(-3).map(c => clip(c, 60)).filter(Boolean);
     if (!PERSONAS[bot] || !text) return send(res, 400, { error: 'bad request' });
     const t0 = Date.now();
     try {
-      const out = await praise(bot, text, context);
+      const out = await praise(bot, text, context, name);
       console.log(`[praise] ${bot} ${Date.now() - t0}ms ${out.model}`);
       return send(res, 200, out);
     } catch (e) {
