@@ -166,6 +166,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .bubble.reveal{animation:reveal .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes reveal{from{transform:scale(.85);filter:brightness(1.8)}}
 .hl{font-weight:700;background:linear-gradient(90deg,#fff6c2,#ffd36e 30%,#ff9ad5 60%,#fff6c2);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s linear infinite}
+/* 重点短语：每位夸夸师一种样式。共同基调是渐变色粗体字；男生偏蓝色冷静系，女生偏粉色彩虹系 */
+@keyframes hlScan{from{background-position:130% 0}to{background-position:-130% 0}}
+@keyframes hlPulse{50%{filter:drop-shadow(0 1px 0 rgba(18,38,92,.85)) brightness(1.22)}}
+.msg[data-bot="mo"] .hl{background-image:linear-gradient(90deg,#eef4ff,#a9c8ff 35%,#7891ff 62%,#eef4ff);animation-duration:6s;box-shadow:inset 0 -.1em 0 rgba(150,178,255,.55)}   /* 墨白：墨蓝到月白，慢，底下一道细笔画 */
+.msg[data-bot="suan"] .hl{background-image:linear-gradient(90deg,#39cfff 0 38%,#f2fffd 47%,#8dfff2 53%,#39cfff 62% 100%);background-size:260% 100%;animation:hlScan 1.8s linear infinite;letter-spacing:.03em;filter:drop-shadow(0 0 4px rgba(62,240,208,.5))}   /* 阿算：屏幕扫描光 */
+.msg[data-bot="tie"] .hl{font-weight:900;letter-spacing:.03em;background:linear-gradient(180deg,#ffffff 15%,#c4e6ff 55%,#7cb2ff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 rgba(18,38,92,.85));animation:hlPulse 2.6s ease-in-out infinite}   /* 老铁：冰雪蓝白，粗、稳 */
+.msg[data-bot="lang"] .hl{font-style:italic;background-image:linear-gradient(100deg,#86ffd6,#5cd2ff 40%,#5281ff 68%,#86ffd6);animation-duration:1.4s}   /* 浪浪：倾斜 + 快速流光，有运动感 */
+.msg[data-bot="xing"] .hl{background-image:linear-gradient(90deg,#ff6fb5,#ffd36e 25%,#7df0ff 50%,#c79bff 75%,#ff6fb5);background-size:300% 100%;animation-duration:2s;filter:drop-shadow(0 0 5px rgba(255,111,181,.45))}   /* 星星：彩虹 + 粉色光晕 */
+.msg[data-bot="tuan"] .hl{background-image:linear-gradient(90deg,#ffd6e4,#ffadc6 40%,#ffd9ad 70%,#ffd6e4);animation-duration:4s;text-decoration:underline wavy rgba(255,150,190,.85);text-decoration-thickness:1.5px;text-underline-offset:4px}   /* 团团：糖果粉橘 + 波浪线 */
+.msg[data-bot="rin"] .hl{background-image:linear-gradient(90deg,#e6c0ff,#ff78c8 50%,#e6c0ff);animation-duration:3s;-webkit-text-emphasis:dot #ff9ad5;text-emphasis:dot #ff9ad5;-webkit-text-emphasis-position:under;text-emphasis-position:under right}   /* 凛凛：紫到玫红 + 着重号 */
+.msg[data-bot="lu"] .hl{background-image:linear-gradient(90deg,#ffe6d9,#ffb9c8 45%,#f1c2ff 75%,#ffe6d9);animation-duration:5s;box-shadow:inset 0 -.42em 0 rgba(255,172,196,.2);border-radius:2px}   /* 小鹿：奶油粉到淡紫 + 淡粉荧光笔 */
+.msg[data-bot="xixi"] .hl{background-image:linear-gradient(90deg,#5ef2d6,#fff07a 33%,#ff7ac8 66%,#5ef2d6);animation-duration:1.6s;box-shadow:inset 0 -.4em 0 rgba(255,232,90,.2);border-radius:2px}   /* 兮兮：霓虹快闪 + 黄色荧光笔 */
+.chat > :not(:nth-last-child(-n+14)) .hl{animation:none}   /* 只让最近十几条的重点短语流动，消息多了也不拖慢手机 */
 @keyframes shine{to{background-position:-200% 0}}
 .typing .bubble{display:flex;gap:5px;align-items:center;padding:14px 16px}
 .typing .bubble i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.5;animation:dot 1s ease-in-out infinite}
@@ -357,6 +370,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sp-name input::placeholder{color:rgba(255,236,248,.45)}
 .sp-name:focus-within{border-color:rgba(255,211,110,.9);box-shadow:0 0 0 3px rgba(255,211,110,.18),0 0 26px rgba(255,211,110,.3)}
 @media (prefers-reduced-motion: reduce){
+  .hl{animation:none!important}
   .blob,.orbit,.rays,.tw,.fb,.av,.av::before,.av::after,.face *,.send::after,#enterBtn::after{animation:none!important}
   #app.shake{animation:none}
 }
