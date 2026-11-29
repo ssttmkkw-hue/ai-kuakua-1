@@ -88,6 +88,19 @@
 
 1、2 档不放烟花、激光、红包、弹幕，不震屏、不显示连击，夸夸能量满了留到下一轮再庆祝。「全员爆夸我！」按 5 档处理。详见 [docs/characters.md](docs/characters.md) 第九节。
 
+## 字体
+
+标题、按钮、印章、飘字用的是开源字体 ZCOOL KuaiLe（SIL OFL 1.1，见 `fonts/OFL.txt`）。不从 Google 加载（国内可能打不开），而是只截取页面用到的约 800 个字，生成 `fonts/zcool-kuaile.woff2`（约 74 KB），由 `server.js` 提供。
+
+页面文字有改动（新增按钮、印章词等）时重新生成：
+
+```
+pip install fonttools brotli
+python tools/make-font.py
+```
+
+脚本会列出字体里没有、会退回系统字体的字符（表情符号属于正常情况）。完整字体在 `tools/fonts/` 里，只用于生成子集，不会发给用户。
+
 ## 特效引擎
 
 `index.html` 里的 `FX`：两层画布（长拖尾层只淡出不清空 + 贴图层）；逻辑固定每秒 60 步，高刷屏上速度不变；贴图只画一次后缓存，拖尾线段按颜色合并绘制；帧率持续偏低时自动降低画质（`FX.setQuality` 可手动指定）。长拖尾层最耗性能，默认就用较低分辨率。

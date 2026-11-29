@@ -12,10 +12,10 @@
 <meta property="og:image" content="__ORIGIN__/share.png">
 <meta itemprop="name" content="AI 夸夸群">
 <meta itemprop="image" content="__ORIGIN__/share.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<link rel="preload" href="fonts/zcool-kuaile.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* 标题字体 ZCOOL KuaiLe：只截取页面用到的字，放在自己的服务器上（tools/make-font.py 生成，协议见 fonts/OFL.txt） */
+@font-face{font-family:"ZCOOL KuaiLe";src:url("fonts/zcool-kuaile.woff2") format("woff2");font-display:swap}
 /* 版式：手机竖屏单栏群聊 —— 星空极光为底，玻璃质感气泡浮于其上，全屏特效层盖在最上面 */
 :root{
   color-scheme: dark;

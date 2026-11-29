@@ -110,6 +110,7 @@ async function callApi(api, base, name, cap) {
 /* ---------- 路由 ---------- */
 const INDEX = path.join(__dirname, 'index.html');
 const SHARE = path.join(__dirname, 'share.png');
+const FONT = path.join(__dirname, 'fonts', 'zcool-kuaile.woff2');
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -123,6 +124,9 @@ const server = http.createServer(async (req, res) => {
       const origin = `${proto}://${req.headers.host || 'localhost'}`.replace(/[^\w:/.\-]/g, '');
       send(res, 200, html.replace(/__ORIGIN__/g, origin), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
     });
+  }
+  if (req.method === 'GET' && url.pathname === '/fonts/zcool-kuaile.woff2') {   // 自带的标题字体子集
+    return fs.readFile(FONT, (err, buf) => err ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf, 'font/woff2', { 'Cache-Control': 'public, max-age=604800' }));
   }
   if (req.method === 'GET' && url.pathname === '/share.png') {
     return fs.readFile(SHARE, (err, buf) => err ? send(res, 404, 'not found', 'text/plain') : send(res, 200, buf, 'image/png', { 'Cache-Control': 'public, max-age=86400' }));
