@@ -84,7 +84,7 @@ const PERSONAS = {
 
 /* ---------- 简单限流：防止付费额度被刷 ---------- */
 const PER_IP = { limit: 60, windowMs: 60_000 };     // 每个 IP 每分钟最多 60 次（每条消息 4～6 次请求，约 10 条消息）
-const GLOBAL = { limit: 600, windowMs: 60_000 };    // 全站每分钟最多 600 次
+const GLOBAL = { limit: 2000, windowMs: 60_000 };   // 全站每分钟最多 2000 次
 const hits = new Map();
 let globalHits = { n: 0, reset: Date.now() + GLOBAL.windowMs };
 function allow(ip) {
