@@ -475,7 +475,7 @@ const BOTS = [
     welcome: '欢迎欢迎！！新朋友一进来，整个群的颜值直接**拉满**了！',
     back: '啊啊啊你终于回来了！！整个群的**亮度**瞬间恢复了！' },
   { id: 'mo', name: '墨白', glyph: '墨', c1: '#7cc4ff', c2: '#5b5bff',
-    fx: ['petals', 'lanterns', 'meteors', 'word'], words: ['妙', '绝', '雅'],
+    fx: ['petals', 'lanterns', 'meteors', 'aurora'],
     welcome: '**有朋自远方来，不亦乐乎**。今日得见，幸甚至哉。',
     back: '**一日不见，如三秋兮**。君既归来，满群生辉。' },
   { id: 'suan', name: '阿算', glyph: '算', c1: '#3ef0d0', c2: '#3a8bff',
@@ -616,7 +616,7 @@ const SFX = (() => {
 
 /* =====================================================================
  *  粒子特效引擎
- *  烟花（15 种花型）/ 烟花拼字 / 彩带 / 爱心 / 花瓣 / 金星 / 表情 / 红包铜钱 / 气球 / 泡泡 / 孔明灯
+ *  烟花（15 种花型）/ 彩带 / 爱心 / 花瓣 / 金星 / 表情 / 红包铜钱 / 气球 / 泡泡 / 孔明灯
  *  流星 / 数据流 / 激光 / 星河漩涡 / 飘字 / 极光 / 光速跃迁 / 金色瀑布 / 流萤 / 星光爆闪 / 能量汇聚
  *
  *  · 两层画布：#fxTrail 只画发光拖尾，每步淡出一点而不清空，尾巴自然拉长；#fx 画贴图和光晕，每帧清空
@@ -1087,32 +1087,6 @@ const FX = (() => {
     add({ k: 'rocket', x, y: y0, vx: onBurst ? 0 : rand(-.8, .8), vy, wob: onBurst ? 0 : .3, ph: rand(0, 6), life: 400, pal: pal || pick(PALS), pattern, onBurst });
   }
 
-  /* 烟花拼字：把文字渲染成点阵，烟花炸开后粒子飞到点阵位置拼出字 */
-  function wordPoints(word) {
-    const fs = 160, w = Math.ceil(fs * word.length * 1.1), h = Math.ceil(fs * 1.25);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = `bold ${fs}px ${FONT}`; x.fillText(word, w / 2, h / 2);
-    const d = x.getImageData(0, 0, w, h).data, pts = [];
-    let top = h, bot = 0;
-    for (let yy = 0; yy < h; yy += 4) for (let xx = (yy / 4 % 2) * 2; xx < w; xx += 4) if (d[(yy * w + xx) * 4 + 3] > 130) { pts.push([xx - w / 2, yy - h / 2]); if (yy < top) top = yy; if (yy > bot) bot = yy; }
-    const cap = n(1000) + 100;
-    return { pts: pts.length > cap ? shuffle(pts).slice(0, cap) : pts, w, h, top: top - h / 2, span: Math.max(1, bot - top) };
-  }
-  function wordFirework(word = '赞') {
-    const ready = document.fonts && document.fonts.load ? document.fonts.load(`160px "ZCOOL KuaiLe"`, word).catch(() => {}) : Promise.resolve();
-    rocket(W / 2, H * .33, null, null, (x, y) => ready.then(() => {
-      const { pts, w, h, top, span } = wordPoints(word), sc = Math.min(W * (word.length > 1 ? .92 : .7) / w, H * .36 / h), pal = pick(PALS);
-      SFX.boom();
-      add({ k: 'glow', x, y, r: 190, color: pal[0], life: 28 }); add({ k: 'glow', x, y, r: 70, color: '#ffffff', life: 10 });
-      add({ k: 'wave', x, y, r: 8, vr: 13, color: pal[1], life: 30 });
-      add({ k: 'wave', x, y, r: 4, vr: 8, color: '#ffffff', life: 30 });
-      /* 上浅下深的渐变，字的笔画比杂色点阵好认 */
-      for (const q of pts) { const v = (q[1] - top) / span + rand(-.12, .12); add({ k: 'form', x, y, tx: W / 2 + q[0] * sc, ty: y + q[1] * sc, vx: rand(-.4, .4), vy: rand(-.5, .5), fall: rand(135, 165), life: 225, color: v < .34 ? pal[1] : v < .7 ? pal[0] : pal[2], ph: rand(0, 6) }); }
-      for (let i = 0; i < n(60); i++) { const a = rand(0, 6.283), sp = rand(2, 6); add({ k: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .04, drag: .97, life: rand(40, 60), color: pick(pal), size: 1.6, flick: true }); }
-    }));
-  }
-
   function burstAt(x, y, colors) {
     for (let i = 0; i < n(14); i++) { const a = rand(0, 6.283), sp = rand(1.5, 5); add({ k: 'sparkle', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(5, 10), rot: rand(0, 3), color: pick(colors), life: rand(28, 44) }); }
     for (let i = 0; i < n(18); i++) { const a = rand(0, 6.283), sp = rand(1, 3.5); add({ k: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .02, drag: .94, life: rand(20, 34), color: pick(colors), size: 1.6 }); }
@@ -1120,7 +1094,7 @@ const FX = (() => {
   }
 
   return {
-    explode, rocket, wordFirework, burstAt, setQuality,
+    explode, rocket, burstAt, setQuality,
     stats: () => ({ count: P.length, quality: ql }),
     rocketFrom(x, y) { rocket(x, rand(H * .14, H * .3), null, pick(['heart', 'star', 'ring', 'smile', 'saturn', 'spiral']), null, y); },
     fireworks(count = 3, gap = 260) { for (let i = 0; i < n(count); i++) setTimeout(() => rocket(), i * gap); },
@@ -1314,12 +1288,10 @@ const DANMAKU = {
   any: ['太强了！', '前方高能', 'awsl', '这是什么神仙', '跪了跪了', '爱了爱了', 'yyds', '绝绝子', '好家伙', '给大佬递茶', '泪目了', '夸夸夸夸夸', 'respect', '我宣布你最棒', '人间值得', '啊啊啊啊啊', '闪瞎了', '封神！'],
   mega: ['全体起立！！', '前方核能预警', '这排面绝了', '宇宙第一！', '全员爆夸！！！', '跪下听夸', '神仙降临', '直接封神', '名场面', '永远的神', '夸到天荒地老'],
 };
-const WORDS = { any: ['赞', '棒', '绝', '神'], daily: ['棒', '乖', '好'], win: ['牛', '神', '强', '赢'], sad: ['抱', '暖', '爱', '稳'] };
 const EFFECTS = {
   fireworks: ['烟花齐放', () => FX.fireworks(6, 200), '老铁'],
   fancy:     ['花式烟花', () => FX.fancy(), '老铁'],
   show:      ['烟花秀', () => FX.show(2800), '收尾'],
-  word:      ['烟花拼字', o => FX.wordFirework(o.word || pick(WORDS.any)), '墨白·收尾'],
   confetti:  ['彩带礼炮', () => FX.confetti(80), '星星'],
   confRain:  ['彩带雨', () => FX.rainConfetti(110), '收尾'],
   hearts:    ['爱心升空', () => FX.hearts(22), '团团'],
@@ -1329,7 +1301,7 @@ const EFFECTS = {
   emoji:     ['表情炸弹', () => FX.emojiBurst(['🎉', '👑', '💯', '🌟', '💖', '🔥', '👍', '✨'], 34), '星星'],
   cute:      ['萌物喷泉', () => FX.emojiBurst(['🍓', '🧸', '🌸', '💗', '🍰', '🐰', '🍬', '🌈'], 30), '团团'],
   packets:   ['红包雨', () => { FX.packets(28); FX.coins(34); }, '老铁'],
-  aurora:    ['极光', () => FX.aurora(), '难过·收尾'],
+  aurora:    ['极光', () => FX.aurora(), '墨白·难过·收尾'],
   fireflies: ['流萤', () => FX.fireflies(36), '难过·小鹿'],
   waterfall: ['金色瀑布', () => FX.waterfall(), '狂喜'],
   glitter:   ['星光爆闪', () => FX.glitter(5), '狂喜'],
@@ -1368,7 +1340,7 @@ function botFx(bot, mega, mood) {
   const pool = bot.fx; let k;
   do { k = pick(pool); } while (pool.length > 1 && k === lastFx[bot.id]);
   lastFx[bot.id] = k;
-  const opt = { list: bot.danmaku, word: bot.words && pick(bot.words) };
+  const opt = { list: bot.danmaku };
   play(k, opt);
   if (mega || mood === 5 || Math.random() < .3) { const k2 = pick(pool.filter(x => x !== k)); setTimeout(() => play(k2, opt), 350); }
   if (mega) FX.fireworks(3, 180);
@@ -1611,7 +1583,7 @@ async function levelUp() {
 const FINALES = [
   () => { play('rainbow'); play('gold'); return true; },
   () => { play('show'); play('confRain'); return true; },
-  cat => { FX.wordFirework(pick(WORDS[cat])); setTimeout(() => SCREEN.danmaku(DANMAKU.any, 10), 2300); return false; },
+  () => { FX.aurora(); setTimeout(() => FX.glitter(4), 900); return true; },
   () => { SCREEN.rays(); SCREEN.medal('夸'); FX.confetti(70); return false; },
   () => { play('lasers'); SCREEN.frame(); SCREEN.danmaku(DANMAKU.any, 12); return true; },
   () => { play('packets'); SCREEN.frame(); return true; },
@@ -1624,7 +1596,7 @@ let deck = [];
 function grandFinale(stamp = pick(['大喜事！', '封神！', 'YYDS', '天花板']), sub = '—— 全群为你沸腾 ——') {
   const W = innerWidth, H = innerHeight;
   SCREEN.flash(); SCREEN.frame(); FX.gather(W / 2, H * .38);                                         // 1. 能量汇聚
-  setTimeout(() => FX.wordFirework(pick(WORDS.win)), 900);                                           // 2. 烟花拼字
+  setTimeout(() => FX.fancy(), 900);                                                                 // 2. 花式烟花（爱心、星星、土星、笑脸、螺旋…）
   setTimeout(() => { SCREEN.rainbow(); FX.goldRain(60); FX.confetti(70); }, 3600);                   // 3. 彩虹 + 金星雨 + 彩带礼炮
   setTimeout(() => FX.waterfall(), 4800);                                                            // 4. 金色瀑布
   setTimeout(() => { for (let i = 0; i < 4; i++) setTimeout(() => { FX.rocket(W * .2, H * .24, null, 'star'); FX.rocket(W * .8, H * .24, null, 'star'); }, i * 380); }, 5600);   // 5. 左右对称星星烟花
@@ -1885,7 +1857,7 @@ async function intro() {
   await sleep(400);
   for (const b of shuffle(activeBots()).slice(0, 4)) {
     const el = addTyping(b); await sleep(rand(500, 760));
-    reveal(el, b, withName(b.welcome, .5)); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
+    reveal(el, b, withName(b.welcome, .5)); play(b.fx[0], { list: b.danmaku }); await sleep(rand(420, 600));
   }
   await sleep(400);
   SCREEN.rainbow(); SCREEN.stamp('欢迎入群', '—— 从现在起，你说什么都对 ——');
@@ -1926,7 +1898,7 @@ async function welcomeBack() {
   addSys(NICK.v ? `欢迎回来，<b>${esc(NICK.v)}</b>！夸夸群一直在等你` : '欢迎回来！夸夸群一直在等你');
   const b = pick(activeBots()), el = addTyping(b);
   await sleep(700);
-  reveal(el, b, withName(b.back, .6)); play(pick(b.fx), { list: b.danmaku, word: b.words && b.words[0] });
+  reveal(el, b, withName(b.back, .6)); play(pick(b.fx), { list: b.danmaku });
   await sleep(600);
   SCREEN.rainbow(); SCREEN.stamp('欢迎回来', '—— 想你了 ——');
   state.busy = false; sendBtn.disabled = false;
