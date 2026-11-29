@@ -117,7 +117,7 @@ function clean(reply, name, cap = 66) {
   let s = String(reply || '')
     .replace(/<think>[\s\S]*?<\/think>/g, '')
     .replace(/[\r\n]+/g, '')
-    .replace(new RegExp(`^\\s*(${name}|我)\\s*[:：]\\s*`), '')
+    .replace(new RegExp(`^\\s*(${name || '我'}|我)\\s*[:：]\\s*`), '')
     .replace(/^["「“『]+|["」”』]+$/g, '')
     .trim();
   if (s.length > cap) {   // 太长就在上限内最后一个句末标点处截断
@@ -152,6 +152,17 @@ async function praise(bot, text, context, name, level, replyTo) {
     console.warn(`[praise] 第 ${group} 组失败（${e.message}），改用默认接口`);
     return { ...(await callApi(DEFAULT_API, body, names[bot], tone.cap)), group: 0 };
   }
+}
+
+/* 情绪判断：只回一个词，决定前端放什么特效 */
+const MOOD_PROMPT = '你是情绪分类器。判断用户这句话的情绪，只输出一个词：开心、低落、平常。\n开心：好消息、成就、兴奋、得到夸奖。\n低落：受挫、难过、被批评或被骂、疲惫、焦虑、生病、失恋、失败等。\n平常：日常小事或中性的话。';
+async function moodOf(text) {
+  const body = { messages: [{ role: 'system', content: MOOD_PROMPT }, { role: 'user', content: text }], max_tokens: 8, temperature: 0 };
+  const api = GROUP_API[2].url ? GROUP_API[2] : DEFAULT_API;
+  let out;
+  try { out = await callApi(api, body, '', 20); }
+  catch (e) { if (!DEFAULT_API.url || sameApi(api, DEFAULT_API)) throw e; out = await callApi(DEFAULT_API, body, '', 20); }
+  return out.reply.includes('低落') ? 'sad' : out.reply.includes('开心') ? 'happy' : 'calm';
 }
 
 async function callApi(api, base, name, cap) {
@@ -190,6 +201,17 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return send(res, 200, { ok: true, api: API_ON });
+  }
+  if (req.method === 'POST' && url.pathname === '/api/mood') {
+    if (!API_ON) return send(res, 503, { error: 'api not configured' });
+    if (!allow(ip)) return send(res, 429, { error: 'too many requests' });
+    let data;
+    try { data = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { error: 'bad request' }); }
+    const text = clip(data.text, 120);
+    if (!text) return send(res, 400, { error: 'bad request' });
+    const t0 = Date.now();
+    try { const mood = await moodOf(text); console.log(`[mood] ${mood} ${Date.now() - t0}ms`); return send(res, 200, { mood }); }
+    catch (e) { console.warn(`[mood] failed: ${e.message}`); return send(res, 502, { error: 'upstream failed' }); }
   }
   if (req.method === 'POST' && url.pathname === '/api/praise') {
     if (!API_ON) return send(res, 503, { error: 'api not configured' });

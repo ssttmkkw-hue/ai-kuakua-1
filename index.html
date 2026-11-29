@@ -1099,8 +1099,11 @@ function play(key, opt) { const e = EFFECTS[key]; if (e) e[1](opt || {}); }
 
 /* 每个 AI 从自己的特效池里随机抽，避免连续重复；30% 概率双重特效，超级模式必定双重 + 烟花 */
 const lastFx = {};
-function botFx(bot, mega) {
+const SOFT_FX = { xing: ['hearts', 'bubbles'], mo: ['petals', 'lanterns'], suan: ['galaxy', 'meteors'], tuan: ['hearts', 'bubbles'], tie: ['lanterns', 'hearts'],
+  rin: ['hearts', 'petals'], miao: ['bubbles', 'hearts'], bo: ['meteors', 'lanterns'], po: ['lanterns', 'hearts'] };
+function botFx(bot, mega, mood) {
   if (!mega && (PRAISE.v <= 2 || (PRAISE.v <= 6 && Math.random() < .5))) return;   // 浓度低时特效收敛
+  if (!mega && mood === 'sad') { play(pick(SOFT_FX[bot.id] || ['hearts', 'petals', 'lanterns', 'bubbles'])); return; }   // 低落：只放温柔的
   const pool = bot.fx; let k;
   do { k = pick(pool); } while (pool.length > 1 && k === lastFx[bot.id]);
   lastFx[bot.id] = k;
@@ -1152,6 +1155,20 @@ const CALM = {
 const NICK = { v: String(store.get('nick', '') || '') };
 const displayName = () => NICK.v || '我';
 const withName = (s, p = .35) => NICK.v && Math.random() < p ? `${esc(NICK.v)}，${s}` : s;
+
+/* ---------- 情绪判断：开心 / 低落 / 平常，决定这一轮放什么特效 ----------
+   主要靠服务端一次很小的 AI 请求（和回复并行发出），失败时退回关键词判断 */
+const localMood = text => CATS.sad.test(text) ? 'sad' : CATS.win.test(text) ? 'happy' : 'calm';
+async function detectMood(text) {
+  if (!API.on) return localMood(text);
+  const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 2500);
+  try {
+    const r = await fetch('/api/mood', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: ctrl.signal });
+    const d = r.ok ? await r.json() : null;
+    if (d && ['happy', 'sad', 'calm'].includes(d.mood)) return d.mood;
+  } catch (e) {} finally { clearTimeout(tm); }
+  return localMood(text);
+}
 
 /* 兜底话（只在 AI 请求失败时用） */
 const HYPE = {
@@ -1323,7 +1340,12 @@ const FINALES = [
   () => { FX.fancy(); setTimeout(() => FX.emojiRain(['🎉', '💯', '👑', '✨', '💖'], 26), 400); return true; },
 ];
 let deck = [];
-function finale(cat) {
+function finale(cat, mood) {
+  if (mood === 'sad') {   // 低落：柔和收尾 + 安慰印章
+    pick([() => SCREEN.rainbow(), () => FX.lanterns(10), () => FX.petals(36), () => FX.bubbles(22), () => FX.meteors(16)])();
+    if (PRAISE.v > 2) setTimeout(() => SCREEN.stamp(pick(STAMPS.sad), '—— 夸夸群 一直在 ——'), 600);
+    return;
+  }
   if (PRAISE.v <= 2) { pick([() => SCREEN.rainbow(), () => FX.petals(30), () => FX.lanterns(8), () => FX.meteors(14)])(); return; }   // 冷静档只放柔和的
   if (!deck.length) deck = shuffle(FINALES.map((_, i) => i));
   if (FINALES[deck.pop()](cat)) setTimeout(() => SCREEN.stamp(pick(STAMPS[cat])), 500);
@@ -1336,15 +1358,12 @@ async function onSend(raw, mega = state.mega) {
   state.busy = true; sendBtn.disabled = true; sendBtn.textContent = '夸夸中';
   input.value = '';
   const u = addUser(text); SFX.send();
-  setTimeout(() => {
-    const r = u.querySelector('.bubble').getBoundingClientRect();
-    FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']);
-    if (mega || PRAISE.v > 2) FX.rocketFrom(r.left + r.width / 2, r.top);
-  }, 80);
+  setTimeout(() => { const r = u.querySelector('.bubble').getBoundingClientRect(); FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']); }, 80);
+  const moodP = mega ? Promise.resolve('happy') : detectMood(text);   // 和回复请求并行
   setEnergy(state.energy + 6);
   state.history.push({ role: 'user', text });
 
-  const cat = mega ? 'win' : classify(text);
+  let cat = mega ? 'win' : classify(text), mood = mega ? 'happy' : localMood(text);
   if (mega) {
     await sleep(200);
     SCREEN.spotlight(u.querySelector('.bubble')); SCREEN.crown(u.querySelector('.av'));
@@ -1364,14 +1383,18 @@ async function onSend(raw, mega = state.mega) {
     reveal(el, bot, reply);
     said.push({ id: bot.id, text: reply });
     state.history.push({ role: bot.id, text: reply });
-    botFx(bot, mega);
-    if (mega || PRAISE.v > 4) SCREEN.combo(++combo);
+    botFx(bot, mega, mood);
+    if (mood !== 'sad' && (mega || PRAISE.v > 4)) SCREEN.combo(++combo);
     setEnergy(state.energy + (mega ? 6 : 5));
     await sleep(rand(550, 800));
   };
   /* 谁先返回谁先上屏；等待时显示一位正在输入，先回来的是别人就换成那位 */
   const waiting = new Set(speakers);
-  let waitEl = null;
+  let waitEl = addTyping([...waiting][0]);
+  /* 等情绪结果（最多 2.5 秒，通常回复还没回来就判断完了），再决定特效 */
+  mood = await moodP;
+  if (!mega) cat = mood === 'sad' ? 'sad' : mood === 'happy' ? 'win' : (cat === 'sad' || cat === 'win' ? 'any' : cat);
+  if (mood !== 'sad' && (mega || PRAISE.v > 2)) { const r = u.querySelector('.bubble').getBoundingClientRect(); FX.rocketFrom(r.left + r.width / 2, r.top); }
   while (live.size) {
     if (!waitEl) waitEl = addTyping([...waiting][0]);
     const { w, bot, r } = await Promise.race(live);
@@ -1393,7 +1416,7 @@ async function onSend(raw, mega = state.mega) {
     reveal(el, responder, r);
     said.push({ id: responder.id, text: r });
     state.history.push({ role: responder.id, text: r });
-    if (mega || PRAISE.v > 4) SCREEN.combo(++combo);
+    if (mood !== 'sad' && (mega || PRAISE.v > 4)) SCREEN.combo(++combo);
     setEnergy(state.energy + 3);
     await sleep(500);
   }
@@ -1405,10 +1428,10 @@ async function onSend(raw, mega = state.mega) {
     setTimeout(() => { SCREEN.rainbow(); FX.goldRain(70); FX.hearts(20); }, 2600);
     setTimeout(() => SCREEN.stamp('全员爆夸', '—— 你就是全宇宙最棒的 ——'), 3000);
     await sleep(3000);
-  } else finale(cat);
+  } else finale(cat, mood);
   state.round++;
 
-  if (state.energy >= 100) { await sleep(2300); await levelUp(); }
+  if (state.energy >= 100 && mood !== 'sad') { await sleep(2300); await levelUp(); }   // 低落的轮次先不庆祝升级
   if (state.history.length > 40) state.history = state.history.slice(-40);
   persist();
   state.busy = false; sendBtn.disabled = false; sendBtn.textContent = '求夸';
