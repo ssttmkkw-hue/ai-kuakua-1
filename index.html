@@ -59,13 +59,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .topbar{position:relative;z-index:3;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:10px 10px;
   background:linear-gradient(to bottom,rgba(14,5,30,.88),rgba(14,5,30,.55));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
   border-bottom:1px solid var(--line)}
-.tb-row{display:flex;align-items:center;gap:12px}
+.tb-row{display:flex;align-items:center;gap:10px}
 .stack{display:flex;flex-shrink:0}
-.stack .mini{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:#fff;
-  background:linear-gradient(135deg,var(--c1),var(--c2));border:2px solid #150828;margin-left:-9px;box-shadow:0 0 10px -2px var(--c1)}
+.stack .mini{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:#fff;
+  background:linear-gradient(135deg,var(--c1),var(--c2));border:2px solid #150828;margin-left:-10px;box-shadow:0 0 10px -2px var(--c1)}
 .stack .mini:first-child{margin-left:0}
 .tb-title{flex:1;min-width:0}
-.tb-title h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.2;letter-spacing:.02em;
+.tb-title h1{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.2;letter-spacing:.02em;white-space:nowrap;
   background:linear-gradient(90deg,#fff3c4,var(--gold) 35%,#ff9ad0 70%,#fff3c4);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
 .tb-title h1 small{font-size:14px;margin-left:4px}
 .tb-sub{margin:2px 0 0;font-size:11.5px;color:var(--ink-dim);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -181,7 +181,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .sp-hint{margin:0;font-size:11.5px;color:rgba(255,236,248,.4);animation:fadeUp 1s 1.2s both}
 
 /* ========== 全屏特效层 ========== */
-#fxLayer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#fxLayer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
 #fx{position:absolute;inset:0}
 #rainbow{position:absolute;left:50%;top:15%;width:min(150vw,760px);aspect-ratio:2/1;transform:translateX(-50%);opacity:0}
 #rainbow::before{content:"";position:absolute;inset:0;
@@ -201,6 +201,60 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 #app.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px) rotate(-.4deg)}40%,60%{transform:translateX(7px) rotate(.4deg)}}
+
+/* ---------- 新增特效层 ---------- */
+#dm{position:absolute;inset:0}
+.dm{position:absolute;left:100%;white-space:nowrap;font-weight:800;color:#fff;letter-spacing:.02em;
+  text-shadow:0 0 4px rgba(0,0,0,.9),0 0 14px var(--dc);animation:dm var(--dur) linear forwards;will-change:transform}
+.dm.pill{padding:3px 12px;border-radius:99px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);
+  background:linear-gradient(90deg,rgba(255,95,168,.85),rgba(176,107,255,.85));box-shadow:0 0 18px rgba(255,95,168,.6)}
+@keyframes dm{to{transform:translateX(calc(-100vw - 100% - 30px))}}
+#rays{position:absolute;left:50%;top:40%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,222,140,.34) 0deg 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 16%,transparent 42%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.55) 16%,transparent 42%)}
+#rays.go{animation:rays 3.8s ease-out forwards}
+@keyframes rays{0%{opacity:0;transform:rotate(0) scale(.5)}15%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:rotate(80deg) scale(1.1)}}
+#frame{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 26px 6px #ff5fa8,inset 0 0 80px 16px rgba(83,232,255,.5)}
+#frame.go{animation:frame 3.6s linear forwards}
+@keyframes frame{0%{opacity:0;filter:hue-rotate(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;filter:hue-rotate(720deg)}}
+#spot{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0,transparent 70px,rgba(5,0,15,.8) 180px)}
+#spot.go{animation:spot 2s ease forwards}
+@keyframes spot{0%{opacity:0}20%,70%{opacity:1}100%{opacity:0}}
+#flash.bolt{background:radial-gradient(circle at 50% 30%,rgba(225,238,255,.95),rgba(120,160,255,.45) 45%,transparent 80%)}
+#combo{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:23%;text-align:right;opacity:0;transition:opacity .35s;font-family:var(--f-display)}
+#combo.on{opacity:1}
+#combo small{display:block;font-size:13px;letter-spacing:.2em;color:#fff;text-shadow:0 0 8px #ff5fa8}
+#combo b{display:block;font-weight:400;font-size:48px;line-height:1;font-style:italic;background:linear-gradient(180deg,#fff,#ffd36e 50%,#ff5fa8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a1b5a) drop-shadow(0 0 14px rgba(255,150,200,.8))}
+#combo b.bump{animation:bump .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{from{transform:scale(1.9) rotate(-10deg)}}
+#medal{position:absolute;left:50%;top:34%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;perspective:600px}
+#medal .m{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:76px;color:#8a4b00;
+  background:radial-gradient(circle at 35% 30%,#fff7cf,#ffd36e 40%,#e0962a 75%,#a8661a);
+  box-shadow:0 0 0 6px #ffe7a0,0 0 0 11px #c98a2a,0 0 70px 14px rgba(255,200,90,.75);text-shadow:0 2px 0 #fff3c4}
+#medal.go{animation:medalIn 3.4s ease forwards}
+#medal.go .m{animation:medalSpin 1.5s cubic-bezier(.2,.9,.3,1)}
+@keyframes medalIn{0%{opacity:0;transform:translateY(-60vh)}20%{opacity:1;transform:translateY(0)}26%{transform:translateY(-16px)}32%{transform:none}80%{opacity:1;transform:none}100%{opacity:0;transform:translate(-32vw,-42vh) scale(.15)}}
+@keyframes medalSpin{from{transform:rotateY(1080deg)}}
+.crown{position:absolute;left:50%;top:-24px;width:36px;margin-left:-18px;z-index:2;filter:drop-shadow(0 0 8px rgba(255,211,110,.9));animation:crownIn .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes crownIn{0%{opacity:0;transform:translateY(-140px) rotate(-30deg) scale(2.2)}60%{opacity:1}100%{transform:none}}
+
+/* 特效库面板 */
+.tb-actions{display:flex;gap:8px;flex-shrink:0}
+#sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,12,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.open{opacity:1;pointer-events:auto}
+.sheet-panel{width:100%;max-width:480px;max-height:62%;overflow-y:auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:16px calc(16px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(42,16,84,.95),rgba(14,5,30,.97));border-top:1px solid var(--line);border-radius:22px 22px 0 0;
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.2,1.2,.3,1)}
+#sheet.open .sheet-panel{transform:none}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sheet-head h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px;color:var(--gold)}
+.sheet-head span{flex:1;font-size:12px;color:var(--ink-dim)}
+.fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fx-grid button,.sheet-rand{padding:10px 4px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,background .2s}
+.fx-grid button:active,.sheet-rand:active{transform:scale(.94);background:rgba(255,211,110,.18)}
+.fx-grid button small{font-size:10.5px;color:var(--ink-dim)}
+.sheet-rand{width:100%;margin-top:10px;font-family:var(--f-display);font-size:17px;color:#2b1200;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4)}
 
 @media (prefers-reduced-motion: reduce){
   .blob,.orbit,.orb>span,.av::before,.send::after,#enterBtn::after{animation:none!important}
@@ -223,7 +277,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
         <h1>AI 夸夸群<small>(6)</small></h1>
         <p class="tb-sub"><i></i><span id="status">5 位 AI 夸夸师在线 · 随时待夸</span></p>
       </div>
-      <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true"></button>
+      <div class="tb-actions">
+        <button class="icon-btn" id="fxBtn" type="button" aria-label="打开特效库"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L15 9"/><path d="M15 9l2-2" stroke="#fff3b8"/><path d="M18 2v3M18 11v3M14 6h-3M25 6h-3M20.5 3.5l-1.5 1.5M20.5 8.5L19 7" stroke="#ff9ad5"/><path d="M8 3l.7 1.8L10.5 5.5l-1.8.7L8 8l-.7-1.8L5.5 5.5l1.8-.7z" fill="#ffd36e"/></svg></button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭音效" aria-pressed="true"></button>
+      </div>
     </div>
     <div class="energy">
       <span class="lbl">夸夸能量</span>
@@ -271,10 +328,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 </div>
 
 <div id="fxLayer" aria-hidden="true">
+  <div id="spot"></div>
+  <div id="rays"></div>
   <div id="rainbow"></div>
   <canvas id="fx"></canvas>
+  <div id="dm"></div>
+  <div id="frame"></div>
   <div id="flash"></div>
+  <div id="medal"><div class="m">夸</div></div>
+  <div id="combo"><small>夸夸连击</small><b>×1</b></div>
   <div id="stamp"><b></b><small></small></div>
+</div>
+
+<div id="sheet" aria-hidden="true">
+  <div class="sheet-panel" role="dialog" aria-label="特效库">
+    <div class="sheet-head"><h3>特效库</h3><span id="fxCount">点一下就放</span><button class="icon-btn" id="fxClose" type="button" aria-label="关闭特效库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="fx-grid" id="fxGrid"></div>
+    <button class="sheet-rand" id="fxRand" type="button">随机三连爆</button>
+  </div>
 </div>
 
 <script>
@@ -291,7 +362,8 @@ const BOTS = [
   {
     id: 'xing', name: '星星', glyph: '星', tag: '浮夸彩虹屁', c1: '#ff5fa8', c2: '#b06bff',
     provider: 'openai',      // 待定：将来对接的模型厂商
-    effect: 'confetti',
+    fx: ['confetti', 'emoji', 'balloons', 'danmaku'],   // 专属特效池（见下方 EFFECTS），每次随机抽
+    danmaku: ['美到犯规', '彩虹屁走起', '闪闪发光！', '宝藏本藏', '原地出道', '我直接尖叫', '全宇宙最可爱', '绝美！！'],
     prompt: '你是夸夸群里的彩虹屁担当，语气极度浮夸、热情、爱用感叹号，把用户说的任何小事都夸成惊天动地的壮举。',
     welcome: '欢迎欢迎！！新朋友一进来，整个群的颜值直接**拉满**了！',
     lines: {
@@ -312,7 +384,8 @@ const BOTS = [
   {
     id: 'mo', name: '墨白', glyph: '墨', tag: '诗词文艺派', c1: '#7cc4ff', c2: '#5b5bff',
     provider: 'anthropic',
-    effect: 'petals',
+    fx: ['petals', 'lanterns', 'meteors', 'word'],
+    words: ['妙', '绝', '雅'],    // 烟花拼字用的字
     prompt: '你是一位温润的文人，擅长引用和化用古诗词来夸人，措辞典雅含蓄，偶尔带一点幽默。',
     welcome: '**有朋自远方来，不亦乐乎**。今日得见，幸甚至哉。',
     lines: {
@@ -333,7 +406,7 @@ const BOTS = [
   {
     id: 'suan', name: '阿算', glyph: '算', tag: '理工数据派', c1: '#3ef0d0', c2: '#3a8bff',
     provider: 'deepseek',
-    effect: 'data',
+    fx: ['matrix', 'lasers', 'galaxy', 'data'],
     prompt: '你是一个一本正经的理工男 AI，喜欢用夸张的数据、公式和实验结论来夸人，严谨中透着可爱。',
     welcome: '检测到新成员。扫描结果：**优秀指数爆表**，已为你开启 VIP 夸夸通道。',
     lines: {
@@ -354,7 +427,7 @@ const BOTS = [
   {
     id: 'tuan', name: '团团', glyph: '团', tag: '软萌治愈系', c1: '#ffb27a', c2: '#ff6f91',
     provider: 'moonshot',
-    effect: 'hearts',
+    fx: ['hearts', 'bubbles', 'cute', 'balloons'],
     prompt: '你是一只软萌的治愈系小团子，说话奶声奶气，爱用叠词和"～"，擅长安慰和抱抱。',
     welcome: '哇～新来的宝贝！团团给你**一个大大的抱抱**～',
     lines: {
@@ -375,7 +448,8 @@ const BOTS = [
   {
     id: 'tie', name: '老铁', glyph: '铁', tag: '豪横气氛组', c1: '#ffcf3f', c2: '#ff5a36',
     provider: 'qwen',
-    effect: 'fireworks',
+    fx: ['fireworks', 'packets', 'lightning', 'danmaku'],
+    danmaku: ['666666', '双击666', '老铁没毛病', '牛哇牛哇', '走一个！', '这波稳了', '排面拉满', '杠杠滴'],
     prompt: '你是群里的气氛组老铁，东北味儿，豪爽热血，嗓门大，最爱喊口号和放礼炮。',
     welcome: '来了老铁！**欢迎回家**！有啥事儿尽管说，咱们群夸人管够！',
     lines: {
@@ -426,7 +500,9 @@ const store = {
  *  音效（WebAudio 合成，无外部文件）
  * ===================================================================== */
 const SFX = (() => {
-  let ac = null, master = null, on = store.get('sound', true), lastBoom = 0;
+  let ac = null, master = null, on = store.get('sound', true);
+  const last = {};
+  const gate = (k, ms) => { const t = performance.now(); if (t - (last[k] || 0) < ms) return false; last[k] = t; return true; };
   function init() {
     try {
       if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
@@ -440,23 +516,28 @@ const SFX = (() => {
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
     o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .05);
   }
+  function noise(t0, dur, type, freq, vol, curve = 2.5) {
+    const len = Math.max(1, ac.sampleRate * dur | 0), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, curve);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(master); src.start(t0);
+  }
   const ok = () => on && ac;
   return {
     init, get on() { return on; },
     toggle() { on = !on; store.set('sound', on); if (on) init(); return on; },
     pop() { if (!ok()) return; const t = ac.currentTime; tone(620, t, .14, 'sine', .14, 1240); tone(1860, t + .04, .12, 'triangle', .05); },
-    send() { if (!ok()) return; const t = ac.currentTime; tone(420, t, .12, 'triangle', .1, 840); },
-    chime() { if (!ok()) return; const t = ac.currentTime; [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * .07, .6, 'triangle', .07)); },
+    send() { if (!ok()) return; tone(420, ac.currentTime, .12, 'triangle', .1, 840); },
+    chime() { if (!ok() || !gate('chime', 200)) return; const t = ac.currentTime; [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => tone(f, t + i * .07, .6, 'triangle', .07)); },
     sparkle() { if (!ok()) return; const t = ac.currentTime; for (let i = 0; i < 6; i++) tone(rand(2200, 4200), t + i * .05, .25, 'sine', .035); },
-    boom() {
-      if (!ok()) return; const now = performance.now(); if (now - lastBoom < 140) return; lastBoom = now;
-      const t = ac.currentTime, len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-      const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
-      src.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = rand(700, 1300); g.gain.value = .32;
-      src.connect(lp); lp.connect(g); g.connect(master); src.start(t);
-      tone(rand(70, 110), t, .35, 'sine', .18, 40);
-    },
+    boom() { if (!ok() || !gate('boom', 140)) return; const t = ac.currentTime; noise(t, .7, 'lowpass', rand(700, 1300), .32); tone(rand(70, 110), t, .35, 'sine', .18, 40); },
+    whistle() { if (!ok() || !gate('wh', 380)) return; tone(rand(600, 800), ac.currentTime, .6, 'sine', .022, rand(1900, 2500)); },
+    balloon() { if (!ok() || !gate('bl', 70)) return; noise(ac.currentTime, .09, 'highpass', 1400, .3, 1.5); },
+    thunder() { if (!ok()) return; const t = ac.currentTime; noise(t, .14, 'highpass', 2500, .35, 1); noise(t + .03, 1.6, 'lowpass', 380, .7, 1.8); },
+    ding() { if (!ok() || !gate('ding', 90)) return; const t = ac.currentTime; tone(2637, t, .35, 'triangle', .05); tone(3951, t + .03, .3, 'sine', .03); },
+    pew() { if (!ok() || !gate('pew', 90)) return; tone(1700, ac.currentTime, .28, 'square', .02, 220); },
+    whoosh() { if (!ok() || !gate('whoosh', 300)) return; noise(ac.currentTime, .6, 'bandpass', 900, .3, 1); },
   };
 })();
 
@@ -492,32 +573,72 @@ const SFX = (() => {
 })();
 
 /* =====================================================================
- *  粒子特效引擎（烟花 / 彩带 / 爱心 / 花瓣 / 金星雨 / 飘字 / 闪光）
+ *  粒子特效引擎
+ *  烟花（12 种花型）/ 烟花拼字 / 彩带 / 爱心 / 花瓣 / 金星 / 表情 / 红包铜钱
+ *  气球 / 泡泡 / 孔明灯 / 流星 / 数据流 / 激光 / 闪电 / 星河漩涡 / 飘字
  * ===================================================================== */
 const FX = (() => {
-  const cv = $('#fx'), ctx = cv.getContext('2d'), MAX = 2000;
+  const cv = $('#fx'), ctx = cv.getContext('2d'), MAX = 2800;
   let W = 0, H = 0, P = [], raf = 0;
   const n = x => Math.max(1, Math.round(x * (REDUCE ? .35 : 1)));
   const PALS = [['#ffd36e', '#fff2b3', '#ffb03a'], ['#ff5fa8', '#ffc2e0', '#b06bff'], ['#53e8ff', '#c5f9ff', '#6b8bff'], ['#7dff9a', '#eaffb3', '#ffd36e'], ['#ff7a59', '#ffd36e', '#ff5fa8'], ['#ffffff', '#ffd36e', '#ff9ad5']];
   const CONFETTI = ['#ffd36e', '#ff5fa8', '#53e8ff', '#7dff9a', '#b06bff', '#ffffff', '#ff7a59'];
+  const NEON = ['#ff3bd4', '#3bf0ff', '#7dff6a', '#ffd36e', '#9b6bff', '#ff7a59'];
+  const GLYPHS = '01夸棒赞优秀∞AI♥★10'.split('');
+  const GALAXY = [['#ff5fa8', '#ffc2e0', '#ffffff'], ['#53e8ff', '#c5f9ff', '#6b8bff'], ['#ffd36e', '#fff1b0', '#ffb03a']];
+  const PATTERNS = ['sphere', 'sphere', 'ring', 'heart', 'willow', 'double', 'crossette', 'palm', 'chrys', 'star', 'smile', 'strobe'];
 
   function resize() {
     const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = 'round';
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   }
   addEventListener('resize', resize); resize();
 
   function add(p) { if (P.length >= MAX) return; p.t = 0; P.push(p); if (!raf) raf = requestAnimationFrame(tick); }
 
-  const LIGHT = { rocket: 1, spark: 1, glow: 1, star: 1, sparkle: 1 };
+  /* ---- 预渲染贴图（表情、红包、铜钱），避免每帧重绘 ---- */
+  const cache = {};
+  function sprite(key, size, draw) { if (cache[key]) return cache[key]; const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return (cache[key] = c); }
+  function rrect(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
+  const emojiImg = e => sprite('e' + e, 96, (x, s) => { x.font = `${s * .78}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, s / 2, s / 2 + s * .05); });
+  const packetImg = () => sprite('packet', 96, (x, s) => {
+    const w = s * .62, h = s * .84, l = (s - w) / 2, t = (s - h) / 2;
+    const g = x.createLinearGradient(0, t, 0, t + h); g.addColorStop(0, '#ff4a4a'); g.addColorStop(1, '#c4102c');
+    rrect(x, l, t, w, h, s * .07); x.fillStyle = g; x.fill();
+    x.save(); rrect(x, l, t, w, h, s * .07); x.clip(); x.fillStyle = 'rgba(110,0,20,.35)'; x.beginPath(); x.ellipse(s / 2, t, w * .75, h * .34, 0, 0, Math.PI); x.fill(); x.restore();
+    const gg = x.createRadialGradient(s / 2 - 3, t + h * .36, 1, s / 2, t + h * .38, w * .24); gg.addColorStop(0, '#fff3c4'); gg.addColorStop(1, '#f0b23a');
+    x.fillStyle = gg; x.beginPath(); x.arc(s / 2, t + h * .38, w * .24, 0, 6.283); x.fill();
+    x.fillStyle = '#c4102c'; x.font = `bold ${s * .2}px "PingFang SC","Microsoft YaHei",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('福', s / 2, t + h * .39);
+  });
+  const coinImg = () => sprite('coin', 64, (x, s) => {
+    const g = x.createRadialGradient(s * .38, s * .35, s * .05, s / 2, s / 2, s * .48); g.addColorStop(0, '#fff6c2'); g.addColorStop(.5, '#ffd36e'); g.addColorStop(1, '#c98a1e');
+    x.fillStyle = g; x.beginPath(); x.arc(s / 2, s / 2, s * .46, 0, 6.283); x.fill();
+    x.strokeStyle = '#a8661a'; x.lineWidth = s * .05; x.beginPath(); x.arc(s / 2, s / 2, s * .36, 0, 6.283); x.stroke();
+    x.fillStyle = '#7a4510'; x.fillRect(s * .41, s * .41, s * .18, s * .18);
+  });
+
+  function popBalloon(p) {
+    SFX.balloon();
+    for (let i = 0; i < n(18); i++) { const a = rand(0, 6.283), sp = rand(2, 6); add({ k: 'confetti', x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, rot: rand(0, 6), vr: rand(-.3, .3), w: rand(5, 9), h: rand(3, 5), round: Math.random() < .3, ph: rand(0, 6), color: pick([p.color, ...CONFETTI]), life: 160 }); }
+    add({ k: 'wave', x: p.x, y: p.y, r: 4, vr: 6, color: p.color, life: 20 });
+  }
+
+  const LIGHT = { rocket: 1, spark: 1, glow: 1, star: 1, sparkle: 1, meteor: 1, laser: 1, bolt: 1, orbit: 1, wave: 1, form: 1 };
   const STEP = {
     rocket(p) {
       p.x += p.vx; p.y += p.vy; p.vy += .07;
       if (Math.random() < .6) add({ k: 'spark', x: p.x, y: p.y, vx: rand(-.4, .4), vy: rand(.4, 1.4), g: .02, drag: .95, life: rand(12, 22), color: '#ffcf7a', size: 1.3 });
-      if (p.vy >= -.6) { explode(p.x, p.y, p.pal, p.pattern); return false; }
+      if (p.vy >= -.6) { p.onBurst ? p.onBurst(p.x, p.y) : explode(p.x, p.y, p.pal, p.pattern); return false; }
     },
-    spark(p) { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; },
+    spark(p) {
+      if (p.split && p.t === p.split) {
+        for (let i = 0; i < 4; i++) { const a = i * 1.5708 + rand(-.3, .3); add({ k: 'spark', x: p.x, y: p.y, vx: Math.cos(a) * 2.4 + p.vx * .3, vy: Math.sin(a) * 2.4 + p.vy * .3, g: .04, drag: .95, life: rand(24, 36), color: p.c2 || '#fff', size: 1.5, flick: true }); }
+        return false;
+      }
+      if (p.emit && Math.random() < .55) add({ k: 'spark', x: p.x, y: p.y, vx: rand(-.2, .2), vy: .3, g: .02, drag: .9, life: rand(12, 20), color: '#ffcf7a', size: 1 });
+      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy;
+    },
     glow() {},
     confetti(p) {
       p.vx *= .985; p.vy = Math.min(p.vy * .985 + .16, 2.8);
@@ -529,6 +650,29 @@ const FX = (() => {
     star(p) { p.y += p.vy; p.x += p.vx; p.rot += p.vr; if (p.y > H + 30) return false; },
     text(p) { p.y += p.vy; p.vy *= .985; },
     sparkle(p) { p.x += p.vx; p.y += p.vy; p.vx *= .93; p.vy *= .93; },
+    emoji(p) { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.y > H + 80) return false; },
+    packet(p) { p.y += p.vy; p.x += Math.sin(p.t * .04 + p.ph) * 1.2; p.rot = Math.sin(p.t * .05 + p.ph) * .5; if (p.y > H + 60) return false; },
+    coin(p) { p.y += p.vy; p.x += p.vx; p.spin += p.vs; if (p.y > H + 40) return false; },
+    balloon(p) { p.y += p.vy; p.x += Math.sin(p.t * .03 + p.ph) * .6; if (p.y < p.popY) { popBalloon(p); return false; } },
+    bubble(p) {
+      p.y += p.vy; p.x += Math.sin(p.t * .05 + p.ph) * .8;
+      if (p.t > p.popT) {
+        for (let i = 0; i < 6; i++) { const a = i * 1.047; add({ k: 'sparkle', x: p.x + Math.cos(a) * p.r, y: p.y + Math.sin(a) * p.r, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, s: 5, rot: 0, color: pick(['#ffffff', '#c5f9ff', '#ffd1ec']), life: 24 }); }
+        SFX.balloon(); return false;
+      }
+    },
+    lantern(p) { p.y += p.vy; p.x += Math.sin(p.t * .02 + p.ph) * .4; if (p.y < -60) return false; },
+    meteor(p) { p.x += p.vx; p.y += p.vy; },
+    glyph(p) { p.y += p.vy; if (p.t % 5 === 0) { p.chars.unshift(pick(GLYPHS)); p.chars.pop(); } if (p.y - p.chars.length * p.s > H) return false; },
+    laser() {},
+    bolt() {},
+    orbit(p) { p.px = p.x; p.py = p.y; p.a += p.va; p.r += p.vr; p.va *= .996; p.x = p.cx + Math.cos(p.a) * p.r; p.y = p.cy + Math.sin(p.a) * p.r * .8; },
+    wave(p) { p.r += p.vr; p.vr *= .93; },
+    form(p) {
+      p.px = p.x; p.py = p.y;
+      if (p.t < 60) { p.x += (p.tx - p.x) * .1; p.y += (p.ty - p.y) * .1; }
+      else if (p.t > p.fall) { p.vy += .05; p.x += p.vx; p.y += p.vy; }
+    },
   };
 
   function heartPath(s) {
@@ -541,16 +685,19 @@ const FX = (() => {
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     ctx.closePath();
   }
+  function seg(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function poly(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+
   const DRAW = {
     rocket(p) {
-      ctx.globalAlpha = 1; ctx.strokeStyle = p.color; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 5, p.y - p.vy * 5); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.strokeStyle = p.color; ctx.lineWidth = 2.4; seg(p.x - p.vx * 5, p.y - p.vy * 5, p.x, p.y);
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
     },
     spark(p) {
       if (p.flick && Math.random() < .35) return;
-      const f = 1 - p.t / p.life; ctx.globalAlpha = f; ctx.strokeStyle = p.color; ctx.lineWidth = p.size * (.5 + f * .7);
-      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2); ctx.lineTo(p.x, p.y); ctx.stroke();
+      const f = 1 - p.t / p.life; ctx.globalAlpha = f;
+      ctx.strokeStyle = p.c2 && !p.split && p.t > p.life * .45 ? p.c2 : p.color; ctx.lineWidth = p.size * (.5 + f * .7);
+      seg(p.x - p.vx * 3.2, p.y - p.vy * 3.2, p.x, p.y);
     },
     glow(p) {
       const f = 1 - p.t / p.life, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
@@ -597,6 +744,66 @@ const FX = (() => {
       ctx.beginPath(); ctx.moveTo(0, -s); ctx.quadraticCurveTo(0, 0, s, 0); ctx.quadraticCurveTo(0, 0, 0, s); ctx.quadraticCurveTo(0, 0, -s, 0); ctx.quadraticCurveTo(0, 0, 0, -s); ctx.fill();
       ctx.restore();
     },
+    emoji(p) {
+      ctx.globalAlpha = Math.min(1, (p.life - p.t) / 30);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.drawImage(p.img, -p.s / 2, -p.s / 2, p.s, p.s); ctx.restore();
+    },
+    packet(p) { ctx.globalAlpha = 1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.drawImage(packetImg(), -p.s / 2, -p.s / 2, p.s, p.s); ctx.restore(); },
+    coin(p) { ctx.globalAlpha = 1; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(Math.cos(p.spin), 1); ctx.drawImage(coinImg(), -p.s / 2, -p.s / 2, p.s, p.s); ctx.restore(); },
+    balloon(p) {
+      const s = p.s; ctx.globalAlpha = 1;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.t * .03 + p.ph) * .12);
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, s * .64); ctx.quadraticCurveTo(s * .2, s * 1.1, 0, s * 1.6); ctx.stroke();
+      const g = ctx.createRadialGradient(-s * .18, -s * .25, s * .04, 0, 0, s * .7); g.addColorStop(0, '#ffffff'); g.addColorStop(.28, p.color); g.addColorStop(1, p.color);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, s * .5, s * .62, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(-s * .08, s * .68); ctx.lineTo(s * .08, s * .68); ctx.lineTo(0, s * .58); ctx.fill();
+      ctx.restore();
+    },
+    bubble(p) {
+      const g = ctx.createRadialGradient(p.x - p.r * .3, p.y - p.r * .3, p.r * .1, p.x, p.y, p.r);
+      g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.6, 'rgba(255,255,255,.04)'); g.addColorStop(.85, 'rgba(150,220,255,.22)'); g.addColorStop(1, 'rgba(255,150,220,.55)');
+      ctx.globalAlpha = Math.min(1, p.t / 15); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.ellipse(p.x - p.r * .38, p.y - p.r * .4, p.r * .18, p.r * .1, -.7, 0, 6.283); ctx.fill();
+    },
+    lantern(p) {
+      const s = p.s, fl = .8 + .2 * Math.sin(p.t * .3 + p.ph);
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, s * 2.8); g.addColorStop(0, 'rgba(255,170,60,.55)'); g.addColorStop(1, 'rgba(255,120,30,0)');
+      ctx.globalAlpha = Math.min(1, p.t / 30) * fl; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, s * 2.8, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(p.x, p.y);
+      const b = ctx.createLinearGradient(0, -s * .7, 0, s * .6); b.addColorStop(0, '#ffe9a8'); b.addColorStop(1, '#ff7a2a');
+      ctx.globalAlpha = Math.min(1, p.t / 30); ctx.fillStyle = b; ctx.beginPath();
+      ctx.moveTo(-s * .55, -s * .7); ctx.lineTo(s * .55, -s * .7); ctx.lineTo(s * .42, s * .6); ctx.lineTo(-s * .42, s * .6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff6c0'; ctx.beginPath(); ctx.ellipse(0, s * .55, s * .14, s * .09 * fl, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+    },
+    meteor(p) {
+      const g = ctx.createLinearGradient(p.x, p.y, p.x - p.vx * 16, p.y - p.vy * 16); g.addColorStop(0, p.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = Math.min(1, (p.life - p.t) / 20); ctx.strokeStyle = g; ctx.lineWidth = p.s; seg(p.x, p.y, p.x - p.vx * 16, p.y - p.vy * 16);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * .8, 0, 6.283); ctx.fill();
+    },
+    glyph(p) {
+      ctx.font = `${p.s}px "ZCOOL KuaiLe",monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let j = 0; j < p.chars.length; j++) { ctx.globalAlpha = (1 - j / p.chars.length) * .9; ctx.fillStyle = j === 0 ? '#eafffb' : p.color; ctx.fillText(p.chars[j], p.x, p.y - j * p.s); }
+    },
+    laser(p) {
+      const a = p.a0 + p.amp * Math.sin(p.t * p.sp + p.ph), ex = p.ox + Math.cos(a) * p.len, ey = p.oy + Math.sin(a) * p.len;
+      const f = Math.min(1, p.t / 12) * Math.min(1, (p.life - p.t) / 20);
+      ctx.globalAlpha = f * .35; ctx.strokeStyle = p.color; ctx.lineWidth = 12; seg(p.ox, p.oy, ex, ey);
+      ctx.globalAlpha = f; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; seg(p.ox, p.oy, ex, ey);
+    },
+    bolt(p) {
+      const f = (1 - p.t / p.life) * (Math.random() < .3 ? .3 : 1);
+      ctx.globalAlpha = f * .4; ctx.strokeStyle = '#8fb6ff'; ctx.lineWidth = 10; poly(p.pts); p.br.forEach(poly);
+      ctx.globalAlpha = f; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; poly(p.pts); ctx.lineWidth = 1.4; p.br.forEach(poly);
+    },
+    orbit(p) { ctx.globalAlpha = Math.min(1, (p.life - p.t) / 30); ctx.strokeStyle = p.color; ctx.lineWidth = p.s; seg(p.px, p.py, p.x, p.y); },
+    wave(p) { const f = 1 - p.t / p.life; ctx.globalAlpha = f * .8; ctx.strokeStyle = p.color; ctx.lineWidth = 3 * f + .5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.stroke(); },
+    form(p) {
+      const f = Math.min(1, (p.life - p.t) / 30), tw = p.t > 55 ? .5 + .5 * Math.sin(p.t * .45 + p.ph) : 1;
+      ctx.globalAlpha = f * tw; ctx.strokeStyle = ctx.fillStyle = p.color;
+      if (Math.abs(p.x - p.px) + Math.abs(p.y - p.py) > .6) { ctx.lineWidth = 2.2; seg(p.px, p.py, p.x, p.y); }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1, 0, 6.283); ctx.fill();
+    },
   };
 
   function tick() {
@@ -615,35 +822,101 @@ const FX = (() => {
     raf = P.length ? requestAnimationFrame(tick) : 0;
   }
 
-  function explode(x, y, pal = pick(PALS), pattern = pick(['sphere', 'sphere', 'ring', 'heart', 'willow', 'double'])) {
+  /* ---- 烟花 ---- */
+  function shapeDirs(kind) {
+    const out = [];
+    if (kind === 'star') {
+      const v = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1; v.push([Math.cos(a) * r, Math.sin(a) * r]); }
+      for (let i = 0; i < 10; i++) { const a = v[i], b = v[(i + 1) % 10]; for (let k = 0; k < 9; k++) out.push([a[0] + (b[0] - a[0]) * k / 9, a[1] + (b[1] - a[1]) * k / 9]); }
+    } else {  // smile 笑脸
+      for (let i = 0; i < 56; i++) { const a = i / 56 * 6.283; out.push([Math.cos(a), Math.sin(a)]); }
+      for (const ex of [-.36, .36]) for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; out.push([ex + Math.cos(a) * .09, -.28 + Math.sin(a) * .12]); }
+      for (let i = 0; i <= 18; i++) { const a = .5 + i / 18 * 2.14; out.push([Math.cos(a) * .55, .02 + Math.sin(a) * .5]); }
+    }
+    return out;
+  }
+
+  function explode(x, y, pal = pick(PALS), pattern = pick(PATTERNS)) {
     SFX.boom();
-    add({ k: 'glow', x, y, r: rand(70, 110), color: pal[0], life: 18 });
-    const cnt = n(pattern === 'ring' ? 72 : pattern === 'heart' ? 90 : 120);
+    add({ k: 'glow', x, y, r: rand(80, 120), color: pal[0], life: 18 });
+    add({ k: 'wave', x, y, r: 6, vr: 10, color: pal[1] || '#fff', life: 26 });
+    if (pattern === 'star' || pattern === 'smile') {
+      const sp = rand(4.2, 5.2), col = pick(pal);
+      for (const d of shapeDirs(pattern)) add({ k: 'spark', x, y, vx: d[0] * sp, vy: d[1] * sp, g: .012, drag: .962, life: rand(70, 85), color: pattern === 'smile' ? '#ffd36e' : col, size: 2.3, flick: Math.random() < .15 });
+      return;
+    }
+    const cnt = n({ ring: 72, heart: 90, palm: 16, crossette: 46 }[pattern] || 120);
     for (let i = 0; i < cnt; i++) {
       let vx, vy, life = rand(55, 85), g = .045, drag = .975, size = rand(1.4, 2.6), color = pick(pal);
+      const extra = {};
       if (pattern === 'ring') { const a = i / cnt * 6.283; vx = Math.cos(a) * 4.4; vy = Math.sin(a) * 4.4; }
       else if (pattern === 'heart') {
         const t = i / cnt * 6.283, hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
         vx = hx / 16 * 4.2; vy = hy / 16 * 4.2; g = .03; color = pick(['#ff5fa8', '#ff9ad5', '#ffd1e8']);
+      } else if (pattern === 'palm') {
+        const a = i / cnt * 6.283 + rand(-.1, .1), sp = rand(4, 5.5); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp - 1;
+        g = .06; drag = .97; life = rand(70, 90); size = 3.2; color = pick(['#ffd36e', '#ffb03a']); extra.emit = true;
+      } else if (pattern === 'crossette') {
+        const a = Math.random() * 6.283, sp = rand(3, 4.6); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
+        extra.split = Math.round(rand(26, 34)); extra.c2 = pick(pal); size = 2.2;
       } else {
         const a = Math.random() * 6.283, sp = pattern === 'willow' ? rand(.8, 3.6) : rand(1, 5.4);
         vx = Math.cos(a) * sp; vy = Math.sin(a) * sp;
         if (pattern === 'willow') { life = rand(100, 140); g = .028; drag = .985; color = pick(['#ffd36e', '#ffe9a8', '#ffb03a']); size = 1.6; }
         if (pattern === 'double' && i % 2) { vx *= .5; vy *= .5; color = pick(PALS[(PALS.indexOf(pal) + 1) % PALS.length]); }
+        if (pattern === 'chrys') extra.c2 = pick(PALS[(PALS.indexOf(pal) + 2) % PALS.length]);
+        if (pattern === 'strobe') { extra.flick = true; color = Math.random() < .6 ? '#ffffff' : color; life = rand(70, 95); }
       }
-      add({ k: 'spark', x, y, vx, vy, g, drag, life, color, size, flick: Math.random() < .3 });
+      add(Object.assign({ k: 'spark', x, y, vx, vy, g, drag, life, color, size, flick: Math.random() < .3 }, extra));
     }
   }
 
-  function rocket(x = rand(W * .15, W * .85), ty = rand(H * .14, H * .42), pal, pattern) {
-    const vy = -Math.sqrt(2 * .07 * (H + 10 - ty));
-    add({ k: 'rocket', x, y: H + 10, vx: rand(-.8, .8), vy, color: '#ffdf9a', life: 400, pal: pal || pick(PALS), pattern });
+  function rocket(x = rand(W * .15, W * .85), ty = rand(H * .14, H * .42), pal, pattern, onBurst, y0 = H + 10) {
+    const vy = -Math.sqrt(2 * .07 * Math.max(40, y0 - ty));
+    SFX.whistle();
+    add({ k: 'rocket', x, y: y0, vx: onBurst ? 0 : rand(-.8, .8), vy, color: '#ffdf9a', life: 400, pal: pal || pick(PALS), pattern, onBurst });
+  }
+
+  /* 烟花拼字：把文字渲染成点阵，烟花炸开后粒子飞到点阵位置拼出字 */
+  function wordPoints(word) {
+    const fs = 150, w = Math.ceil(fs * word.length * 1.05), h = Math.ceil(fs * 1.2);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `bold ${fs}px "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif`; x.fillText(word, w / 2, h / 2);
+    x.strokeStyle = '#fff'; x.lineWidth = 7; x.lineJoin = 'round'; x.strokeText(word, w / 2, h / 2);
+    const d = x.getImageData(0, 0, w, h).data, pts = [];
+    for (let yy = 0; yy < h; yy += 4) for (let xx = (yy / 4 % 2) * 2; xx < w; xx += 4) if (d[(yy * w + xx) * 4 + 3] > 130) pts.push([xx - w / 2, yy - h / 2]);
+    return { pts: pts.length > 900 ? shuffle(pts).slice(0, 900) : pts, w, h };
+  }
+  function wordFirework(word = '赞') {
+    const ready = document.fonts && document.fonts.load ? document.fonts.load('150px "ZCOOL KuaiLe"', word).catch(() => {}) : Promise.resolve();
+    rocket(W / 2, H * .33, null, null, (x, y) => ready.then(() => {
+      const { pts, w, h } = wordPoints(word), sc = Math.min(W * .9 / w, H * .42 / h), pal = pick(PALS);
+      SFX.boom();
+      add({ k: 'glow', x, y, r: 170, color: pal[0], life: 26 });
+      add({ k: 'wave', x, y, r: 8, vr: 13, color: pal[1], life: 30 });
+      add({ k: 'wave', x, y, r: 4, vr: 8, color: '#ffffff', life: 30 });
+      for (const q of pts) add({ k: 'form', x, y, px: x, py: y, tx: W / 2 + q[0] * sc, ty: y + q[1] * sc, vx: rand(-.4, .4), vy: rand(-.5, .5), fall: rand(135, 165), life: 225, color: pick(pal), ph: rand(0, 6) });
+      for (let i = 0; i < n(60); i++) { const a = rand(0, 6.283), sp = rand(2, 6); add({ k: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .04, drag: .97, life: rand(40, 60), color: pick(pal), size: 1.6, flick: true }); }
+    }));
+  }
+
+  function boltPath(x1, y1, x2, y2, disp) {
+    let pts = [[x1, y1], [x2, y2]];
+    for (let k = 0; k < 5; k++) {
+      const np = [pts[0]];
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; np.push([(a[0] + b[0]) / 2 + rand(-disp, disp), (a[1] + b[1]) / 2 + rand(-disp * .3, disp * .3)]); np.push(b); }
+      pts = np; disp /= 1.8;
+    }
+    return pts;
   }
 
   return {
-    explode,
+    explode, rocket, wordFirework,
+    rocketFrom(x, y) { rocket(x, rand(H * .14, H * .3), null, pick(['heart', 'star', 'ring', 'smile']), null, y); },
     fireworks(count = 3, gap = 260) { for (let i = 0; i < n(count); i++) setTimeout(() => rocket(), i * gap); },
-    show(ms = 2400) { const end = performance.now() + ms; const go = () => { rocket(); if (Math.random() < .4) rocket(); if (performance.now() < end) setTimeout(go, rand(140, 260)); }; go(); },
+    fancy() { ['heart', 'star', 'smile', 'crossette', 'palm', 'chrys', 'strobe'].forEach((pt, i) => setTimeout(() => rocket(undefined, undefined, undefined, pt), i * 280)); },
+    show(ms = 2400) { const end = performance.now() + ms; const go = () => { rocket(); if (Math.random() < .45) rocket(); if (performance.now() < end) setTimeout(go, rand(130, 240)); }; go(); },
     confetti(count = 70) {
       for (const side of [0, 1]) for (let i = 0; i < n(count); i++) {
         const a = side ? rand(-2.35, -1.75) : rand(-1.4, -.8), sp = rand(9, 17);
@@ -653,10 +926,10 @@ const FX = (() => {
     rainConfetti(count = 90) {
       for (let i = 0; i < n(count); i++) add({ k: 'confetti', x: rand(0, W), y: rand(-H * .5, -10), vx: rand(-1, 1), vy: rand(1, 3), rot: rand(0, 6), vr: rand(-.2, .2), w: rand(6, 11), h: rand(3, 6), round: Math.random() < .2, ph: rand(0, 6), color: pick(CONFETTI), life: 420 });
     },
-    hearts(count = 28) {
+    hearts(count = 20) {
       for (let i = 0; i < n(count); i++) add({ k: 'heart', x: rand(W * .05, W * .95), y: H + rand(10, H * .3), vy: -rand(2, 3.6), s: rand(14, 32), ph: rand(0, 6), color: pick(['#ff5fa8', '#ff7aa8', '#ff9ad5', '#ff4f7a', '#ffb3d1']), life: 520 });
     },
-    petals(count = 42) {
+    petals(count = 46) {
       for (let i = 0; i < n(count); i++) add({ k: 'petal', x: rand(-20, W + 20), y: rand(-H * .6, -10), vx: rand(.1, .7), vy: rand(1, 2.2), rot: rand(0, 6), vr: rand(-.04, .04), s: rand(6, 12), ph: rand(0, 6), color: pick(['#ffc2df', '#ffb3d1', '#ff8fc4', '#c9d8ff', '#a8c8ff']), life: 700 });
     },
     goldRain(count = 60) {
@@ -665,6 +938,58 @@ const FX = (() => {
     floatText(words, count = 5) {
       for (let i = 0; i < n(count); i++) setTimeout(() => add({ k: 'text', text: pick(words), x: rand(W * .2, W * .8), y: rand(H * .5, H * .72), vy: -rand(1.2, 1.8), s: rand(20, 30), color: pick(['#ffd36e', '#53e8ff', '#7dff9a', '#ff9ad5', '#ffffff']), life: 110 }), i * 160);
     },
+    emojiBurst(list, count = 30) {
+      const k = Math.sqrt(H / 800);
+      for (let i = 0; i < n(count); i++) setTimeout(() => add({ k: 'emoji', img: emojiImg(pick(list)), x: W / 2 + rand(-40, 40), y: H + 30, vx: rand(-5.5, 5.5), vy: -rand(13, 19) * k, g: .32, drag: .995, s: rand(28, 50), rot: rand(-.5, .5), vr: rand(-.08, .08), life: 260 }), i * 28);
+    },
+    emojiRain(list, count = 30) {
+      for (let i = 0; i < n(count); i++) add({ k: 'emoji', img: emojiImg(pick(list)), x: rand(0, W), y: rand(-H * .6, -30), vx: rand(-.5, .5), vy: rand(2, 4), g: .02, drag: .99, s: rand(26, 44), rot: rand(-.5, .5), vr: rand(-.04, .04), life: 500 });
+    },
+    packets(count = 28) {
+      for (let i = 0; i < n(count); i++) add({ k: 'packet', x: rand(20, W - 20), y: rand(-H * .7, -30), vy: rand(2.2, 4), ph: rand(0, 6), rot: 0, s: rand(36, 50), life: 600 });
+    },
+    coins(count = 36) {
+      for (let i = 0; i < n(count); i++) add({ k: 'coin', x: rand(10, W - 10), y: rand(-H * .7, -20), vx: rand(-.5, .5), vy: rand(3, 5.5), spin: rand(0, 6), vs: rand(.12, .25), s: rand(18, 28), life: 500 });
+      for (let i = 0; i < 6; i++) setTimeout(() => SFX.ding(), 300 + i * 220);
+    },
+    balloons(count = 14) {
+      for (let i = 0; i < n(count); i++) add({ k: 'balloon', x: rand(W * .08, W * .92), y: H + rand(30, 260), vy: -rand(2, 3.2), s: rand(26, 38), ph: rand(0, 6), color: pick(['#ff5fa8', '#ffd36e', '#53e8ff', '#7dff9a', '#b06bff', '#ff7a59']), popY: rand(H * .1, H * .48), life: 900 });
+    },
+    bubbles(count = 24) {
+      for (let i = 0; i < n(count); i++) add({ k: 'bubble', x: rand(0, W), y: H + rand(0, 120), vy: -rand(.9, 2), r: rand(10, 26), ph: rand(0, 6), popT: rand(150, 320), life: 400 });
+    },
+    lanterns(count = 12) {
+      for (let i = 0; i < n(count); i++) add({ k: 'lantern', x: rand(W * .05, W * .95), y: H + rand(20, 300), vy: -rand(.9, 1.6), s: rand(14, 24), ph: rand(0, 6), life: 1100 });
+    },
+    meteors(count = 26) {
+      for (let i = 0; i < n(count); i++) setTimeout(() => add({ k: 'meteor', x: rand(W * .1, W * 1.3), y: rand(-H * .25, H * .15), vx: -rand(8, 13), vy: rand(5, 8), s: rand(1.6, 3), color: pick(['#ffffff', '#c5f9ff', '#fff1b0', '#ffd1ec']), life: 90 }), i * 80);
+    },
+    matrix() {
+      const cols = Math.floor(W / 22);
+      for (let i = 0; i < cols; i++) add({ k: 'glyph', x: i * 22 + 11, y: rand(-H * .8, 0), vy: rand(4, 8), s: 17, chars: Array.from({ length: rand(8, 16) | 0 }, () => pick(GLYPHS)), color: pick(['#3ef0d0', '#53e8ff', '#7dff9a']), life: 400 });
+    },
+    lasers() {
+      const O = [[0, H], [W, H], [W / 2, H + 10]];
+      for (let i = 0; i < 6; i++) { const o = O[i % 3]; add({ k: 'laser', ox: o[0], oy: o[1], a0: -Math.PI / 2 + (o[0] === 0 ? .4 : o[0] === W ? -.4 : 0), amp: rand(.4, .7), sp: rand(.03, .06), ph: rand(0, 6), color: NEON[i % NEON.length], len: Math.hypot(W, H) * 1.1, life: 170 }); }
+      for (let i = 0; i < 4; i++) setTimeout(() => SFX.pew(), i * 180);
+    },
+    lightning() {
+      [0, 320, 720].forEach(d => setTimeout(() => {
+        const x1 = rand(W * .15, W * .85), y2 = rand(H * .4, H * .72), pts = boltPath(x1, -10, x1 + rand(-80, 80), y2, 90), br = [];
+        for (let b = 0; b < 3; b++) { const s = pts[rand(6, 26) | 0]; br.push(boltPath(s[0], s[1], s[0] + rand(-130, 130), s[1] + rand(60, 170), 40)); }
+        add({ k: 'bolt', pts, br, life: 26 }); add({ k: 'glow', x: x1, y: y2, r: 200, color: '#9fc2ff', life: 20 });
+        SCREEN.flash('bolt'); SCREEN.shake(); SFX.thunder();
+      }, d));
+    },
+    galaxy() {
+      const cx = W / 2, cy = H * .38; let f = 0; SFX.whoosh();
+      add({ k: 'glow', x: cx, y: cy, r: 140, color: '#ffd36e', life: 90 });
+      const iv = setInterval(() => {
+        for (let arm = 0; arm < 3; arm++) for (let j = 0; j < n(4); j++) add({ k: 'orbit', cx, cy, a: arm * 2.094 + f * .22 + rand(-.15, .15), r: rand(2, 8), va: .045, vr: rand(1.6, 2.6), x: cx, y: cy, px: cx, py: cy, s: rand(1.4, 2.6), color: pick(GALAXY[arm]), life: rand(90, 120) });
+        if (++f > 45) clearInterval(iv);
+      }, 30);
+    },
+    wave(x, y, color = '#fff') { add({ k: 'wave', x, y, r: 6, vr: 11, color, life: 28 }); },
     sparkleAt(x, y, color = '#fff', s = 10) { add({ k: 'sparkle', x, y, vx: 0, vy: 0, s, rot: rand(0, 3), color, life: rand(30, 46) }); },
     burstAt(x, y, colors) {
       for (let i = 0; i < n(14); i++) { const a = rand(0, 6.283), sp = rand(1.5, 5); add({ k: 'sparkle', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(4, 9), rot: rand(0, 3), color: pick(colors), life: rand(28, 44) }); }
@@ -673,7 +998,8 @@ const FX = (() => {
   };
 })();
 
-/* ---------- 全屏 DOM 特效：彩虹 / 大字印章 / 闪白 / 震屏 ---------- */
+/* ---------- 全屏 DOM 特效 ---------- */
+const CROWN_SVG = '<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd36e"/><stop offset="1" stop-color="#e08a1e"/></linearGradient></defs><path d="M4 14l14 12L32 4l14 22 14-12-6 28H10L4 14z" fill="url(#cg)" stroke="#a8601a" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="34" width="44" height="6" rx="2" fill="#ffb03a"/><circle cx="32" cy="4" r="4" fill="#ff5fa8"/><circle cx="4" cy="14" r="3.5" fill="#53e8ff"/><circle cx="60" cy="14" r="3.5" fill="#53e8ff"/><circle cx="32" cy="30" r="3" fill="#ff5fa8"/></svg>';
 const SCREEN = {
   restart(el) { el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); },
   rainbow() {
@@ -688,20 +1014,97 @@ const SCREEN = {
     const s = $('#stamp'); s.querySelector('b').textContent = text; s.querySelector('small').textContent = sub; this.restart(s);
     setTimeout(() => SFX.sparkle(), 280);
   },
-  flash() { this.restart($('#flash')); },
+  flash(kind = '') { const f = $('#flash'); f.className = kind; void f.offsetWidth; f.className = (kind + ' go').trim(); },
   shake() { if (REDUCE) return; const a = $('#app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); },
+  rays() { this.restart($('#rays')); },
+  frame() { this.restart($('#frame')); },
+  medal(ch = '夸') {
+    const m = $('#medal'); m.querySelector('.m').textContent = ch; this.restart(m); SFX.chime();
+    setTimeout(() => { const r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; FX.burstAt(x, y, ['#ffd36e', '#ffffff', '#ffb03a']); FX.wave(x, y, '#ffd36e'); SFX.ding(); }, 700);
+  },
+  spotlight(el) {
+    const s = $('#spot');
+    if (el) { const r = el.getBoundingClientRect(); s.style.setProperty('--x', r.left + r.width / 2 + 'px'); s.style.setProperty('--y', r.top + r.height / 2 + 'px'); }
+    this.restart(s); SFX.whoosh();
+  },
+  crown(av) {
+    av = av || [...document.querySelectorAll('.msg.me .av')].pop();
+    if (!av || av.querySelector('.crown')) return;
+    av.insertAdjacentHTML('beforeend', CROWN_SVG); SFX.ding();
+    setTimeout(() => { const r = av.getBoundingClientRect(); FX.burstAt(r.left + r.width / 2, r.top - 8, ['#ffd36e', '#ffffff', '#ff9ad5']); }, 700);
+  },
+  combo(num) {
+    const c = $('#combo'), b = c.querySelector('b'); b.textContent = '×' + num; c.classList.add('on');
+    b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    clearTimeout(this._ct); this._ct = setTimeout(() => c.classList.remove('on'), 2600);
+  },
+  danmaku(list, count = 14) {
+    const layer = $('#dm'), cols = ['#ffd36e', '#ff9ad5', '#53e8ff', '#7dff9a', '#c8a2ff'];
+    let delay = 0;
+    for (let i = 0; i < count; i++) {
+      delay += rand(90, 220);
+      setTimeout(() => {
+        const d = document.createElement('div'), pill = Math.random() < .22;
+        d.className = 'dm' + (pill ? ' pill' : ''); d.textContent = pick(list);
+        d.style.top = rand(7, 66).toFixed(1) + '%'; d.style.fontSize = rand(15, 25).toFixed(0) + 'px';
+        d.style.setProperty('--dur', rand(3.6, 6).toFixed(2) + 's'); d.style.setProperty('--dc', pick(cols));
+        if (!pill && Math.random() < .45) d.style.color = pick(cols);
+        layer.appendChild(d); d.addEventListener('animationend', () => d.remove());
+      }, delay);
+    }
+  },
 };
 
-/* ---------- 每个 AI 的专属特效 ---------- */
+/* =====================================================================
+ *  特效注册表：[名称, 执行函数, 备注]。AI 的 fx 池、收尾、特效库都从这里取
+ * ===================================================================== */
+const DANMAKU = {
+  any: ['太强了！', '前方高能', 'awsl', '这是什么神仙', '跪了跪了', '爱了爱了', 'yyds', '绝绝子', '好家伙', '给大佬递茶', '泪目了', '夸夸夸夸夸', 'respect', '我宣布你最棒', '人间值得', '啊啊啊啊啊', '闪瞎了', '封神！'],
+  mega: ['全体起立！！', '前方核能预警', '这排面绝了', '宇宙第一！', '全员爆夸！！！', '跪下听夸', '神仙降临', '直接封神', '名场面', '永远的神', '夸到天荒地老'],
+};
+const WORDS = { any: ['赞', '棒', '绝', '神'], daily: ['棒', '乖', '好'], win: ['牛', '神', '强', '赢'], sad: ['抱', '暖', '爱', '稳'] };
+const EFFECTS = {
+  fireworks: ['烟花齐放', () => FX.fireworks(6, 200), '老铁'],
+  fancy:     ['花式烟花', () => FX.fancy(), '笑脸·星星·十字'],
+  show:      ['烟花秀', () => FX.show(2800), '收尾'],
+  word:      ['烟花拼字', o => FX.wordFirework(o.word || pick(WORDS.any)), '墨白·收尾'],
+  confetti:  ['彩带礼炮', () => FX.confetti(80), '星星'],
+  confRain:  ['彩带雨', () => FX.rainConfetti(110), '收尾'],
+  hearts:    ['爱心升空', () => FX.hearts(22), '团团'],
+  petals:    ['落英缤纷', () => FX.petals(50), '墨白'],
+  gold:      ['金星雨', () => FX.goldRain(70), '收尾'],
+  rainbow:   ['彩虹桥', () => SCREEN.rainbow(), '收尾'],
+  emoji:     ['表情炸弹', () => FX.emojiBurst(['🎉', '👑', '💯', '🌟', '💖', '🔥', '👍', '✨'], 34), '星星'],
+  cute:      ['萌物喷泉', () => FX.emojiBurst(['🍓', '🧸', '🌸', '💗', '🍰', '🐰', '🍬', '🌈'], 30), '团团'],
+  packets:   ['红包雨', () => { FX.packets(28); FX.coins(34); }, '老铁'],
+  balloons:  ['气球派对', () => FX.balloons(16), '星星·团团'],
+  bubbles:   ['梦幻泡泡', () => FX.bubbles(26), '团团'],
+  lanterns:  ['孔明灯', () => FX.lanterns(12), '墨白'],
+  meteors:   ['流星雨', () => FX.meteors(28), '墨白'],
+  matrix:    ['数据流', () => FX.matrix(), '阿算'],
+  lasers:    ['激光秀', () => FX.lasers(), '阿算'],
+  lightning: ['雷霆万钧', () => FX.lightning(), '老铁'],
+  galaxy:    ['星河漩涡', () => FX.galaxy(), '阿算'],
+  data:      ['数据飘字', () => FX.floatText(['+100% 优秀', '魅力 MAX', 'IQ ∞', 'SSR', '置信度 100%', '可爱 +1'], 6), '阿算'],
+  danmaku:   ['弹幕刷屏', o => SCREEN.danmaku(o.list || DANMAKU.any, 16), '星星·老铁'],
+  rays:      ['金光万丈', () => SCREEN.rays(), '收尾'],
+  frame:     ['霓虹边框', () => SCREEN.frame(), '收尾'],
+  medal:     ['夸夸勋章', () => { SCREEN.rays(); SCREEN.medal('夸'); }, '收尾·升级'],
+  stamp:     ['大字印章', () => SCREEN.stamp(pick(STAMPS.any)), '每轮'],
+  crown:     ['加冕', () => SCREEN.crown(), '超级模式（需先发言）'],
+};
+function play(key, opt) { const e = EFFECTS[key]; if (e) e[1](opt || {}); }
+
+/* 每个 AI 从自己的特效池里随机抽，避免连续重复；30% 概率双重特效，超级模式必定双重 + 烟花 */
+const lastFx = {};
 function botFx(bot, mega) {
-  switch (bot.effect) {
-    case 'confetti': FX.confetti(mega ? 110 : 60); FX.floatText(['+999 魅力', '闪闪发光', '美炸了', '宝藏！'], 3); break;
-    case 'petals': FX.petals(mega ? 70 : 40); break;
-    case 'data': FX.floatText(['+100% 优秀', '魅力 MAX', 'IQ ∞', 'SSR', '置信度 100%', '可爱 +1'], mega ? 8 : 5); break;
-    case 'hearts': FX.hearts(mega ? 36 : 18); break;
-    case 'fireworks': FX.fireworks(mega ? 6 : 3); SCREEN.shake(); break;
-  }
-  if (mega) FX.fireworks(2, 200);
+  const pool = bot.fx; let k;
+  do { k = pick(pool); } while (pool.length > 1 && k === lastFx[bot.id]);
+  lastFx[bot.id] = k;
+  const opt = { list: bot.danmaku, word: bot.words && pick(bot.words) };
+  play(k, opt);
+  if (mega || Math.random() < .3) { const k2 = pick(pool.filter(x => x !== k)); setTimeout(() => play(k2, opt), 350); }
+  if (mega) FX.fireworks(3, 180);
 }
 
 /* =====================================================================
@@ -773,18 +1176,31 @@ function setLevel(l) { state.level = Math.min(l, LEVELS.length - 1); $('#lvl').t
 
 async function levelUp() {
   setLevel(state.level + 1);
-  SCREEN.flash(); FX.show(3200); FX.goldRain(70);
-  setTimeout(() => SCREEN.rainbow(), 400);
-  SCREEN.stamp('能量全满', `解锁称号「${LEVELS[state.level]}」`);
+  SCREEN.flash(); FX.show(3400); FX.goldRain(70); SCREEN.frame(); SCREEN.crown();
+  SCREEN.rays(); SCREEN.medal('冠');
+  setTimeout(() => SCREEN.rainbow(), 1200);
+  setTimeout(() => SCREEN.stamp('能量全满', `解锁称号「${LEVELS[state.level]}」`), 2800);
   addSys(`夸夸能量满格！你获得新称号「${LEVELS[state.level]}」`, null, 'gold');
   await sleep(1400); setEnergy(0);
 }
 
+/* 每轮收尾大招：洗牌轮流出，不会连着重复。返回 true 表示再盖一个大字印章 */
 const FINALES = [
-  () => { SCREEN.rainbow(); FX.goldRain(55); },
-  () => { FX.show(2200); FX.rainConfetti(70); },
-  () => { SCREEN.rainbow(); FX.hearts(30); },
+  () => { play('rainbow'); play('gold'); return true; },
+  () => { play('show'); play('confRain'); return true; },
+  cat => { FX.wordFirework(pick(WORDS[cat])); setTimeout(() => SCREEN.danmaku(DANMAKU.any, 10), 2300); return false; },
+  () => { SCREEN.rays(); SCREEN.medal('夸'); FX.confetti(70); return false; },
+  () => { play('lasers'); SCREEN.frame(); SCREEN.danmaku(DANMAKU.any, 12); return true; },
+  () => { play('packets'); SCREEN.frame(); return true; },
+  () => { play('meteors'); setTimeout(() => SCREEN.rainbow(), 500); return true; },
+  () => { play('galaxy'); SCREEN.rays(); setTimeout(() => FX.hearts(18), 600); return true; },
+  () => { FX.fancy(); setTimeout(() => FX.emojiRain(['🎉', '💯', '👑', '✨', '💖'], 26), 400); return true; },
 ];
+let deck = [];
+function finale(cat) {
+  if (!deck.length) deck = shuffle(FINALES.map((_, i) => i));
+  if (FINALES[deck.pop()](cat)) setTimeout(() => SCREEN.stamp(pick(STAMPS[cat])), 500);
+}
 
 async function onSend(raw, mega = state.mega) {
   const text = raw.trim();
@@ -793,12 +1209,22 @@ async function onSend(raw, mega = state.mega) {
   state.busy = true; sendBtn.disabled = true; sendBtn.textContent = '夸夸中';
   input.value = '';
   const u = addUser(text); SFX.send();
-  setTimeout(() => { const r = u.querySelector('.bubble').getBoundingClientRect(); FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']); }, 80);
+  setTimeout(() => {
+    const r = u.querySelector('.bubble').getBoundingClientRect();
+    FX.burstAt(r.right - 20, r.top + r.height / 2, ['#ffd36e', '#ff9cc4', '#fff']);
+    FX.rocketFrom(r.left + r.width / 2, r.top);
+  }, 80);
   setEnergy(state.energy + 6);
   state.history.push({ role: 'user', text });
 
   const cat = mega ? 'win' : classify(text);
-  if (mega) { SCREEN.flash(); FX.fireworks(4, 180); }
+  if (mega) {
+    await sleep(200);
+    SCREEN.spotlight(u.querySelector('.bubble')); SCREEN.crown(u.querySelector('.av'));
+    SCREEN.flash(); SCREEN.shake(); FX.fireworks(5, 160); SCREEN.danmaku(DANMAKU.mega, 22);
+    await sleep(900);
+  }
+  let combo = 0;
   for (const bot of shuffle(BOTS)) {
     await sleep(rand(200, 420));
     const el = addTyping(bot);
@@ -806,13 +1232,19 @@ async function onSend(raw, mega = state.mega) {
     reveal(el, bot, reply);
     state.history.push({ role: bot.id, text: reply });
     botFx(bot, mega);
+    SCREEN.combo(++combo);
     setEnergy(state.energy + (mega ? 9 : 5));
     await sleep(rand(250, 500));
   }
 
   await sleep(300);
-  if (mega) { SCREEN.flash(); FX.show(3000); SCREEN.rainbow(); FX.goldRain(70); FX.hearts(30); SCREEN.stamp('全员爆夸', '—— 你就是全宇宙最棒的 ——'); }
-  else { FINALES[state.round % FINALES.length](); SCREEN.stamp(pick(STAMPS[cat])); }
+  if (mega) {
+    SCREEN.flash(); FX.show(3600); SCREEN.frame(); SCREEN.rays();
+    setTimeout(() => FX.wordFirework('神'), 300);
+    setTimeout(() => { SCREEN.rainbow(); FX.goldRain(70); FX.hearts(20); }, 2600);
+    setTimeout(() => SCREEN.stamp('全员爆夸', '—— 你就是全宇宙最棒的 ——'), 3000);
+    await sleep(3000);
+  } else finale(cat);
   state.round++;
 
   if (state.energy >= 100) { await sleep(2300); await levelUp(); }
@@ -851,6 +1283,21 @@ if (window.visualViewport) {
   visualViewport.addEventListener('resize', fit);
 }
 
+/* ---------- 特效库面板 ---------- */
+const sheet = $('#sheet');
+const fxKeys = Object.keys(EFFECTS);
+$('#fxGrid').innerHTML = fxKeys.map(k => `<button type="button" data-fx="${k}">${EFFECTS[k][0]}<small>${EFFECTS[k][2]}</small></button>`).join('');
+$('#fxCount').textContent = `共 ${fxKeys.length} 种 · 点一下就放`;
+function openSheet(open) { sheet.classList.toggle('open', open); sheet.setAttribute('aria-hidden', String(!open)); }
+$('#fxBtn').addEventListener('click', () => { SFX.init(); openSheet(true); });
+$('#fxClose').addEventListener('click', () => openSheet(false));
+sheet.addEventListener('click', e => {
+  if (e.target === sheet) return openSheet(false);
+  const b = e.target.closest('[data-fx]'); if (!b) return;
+  SFX.init(); play(b.dataset.fx);
+});
+$('#fxRand').addEventListener('click', () => { SFX.init(); shuffle(fxKeys).slice(0, 3).forEach((k, i) => setTimeout(() => play(k), i * 450)); });
+
 /* ---------- 开屏 & 入群 ---------- */
 let splashTimer = setInterval(() => { if (!document.hidden) FX.fireworks(1); }, 1300);
 setTimeout(() => FX.fireworks(2, 400), 700);
@@ -862,12 +1309,13 @@ async function intro() {
   await sleep(300);
   for (const b of BOTS) {
     const el = addTyping(b); await sleep(rand(500, 760));
-    reveal(el, b, b.welcome); botFx(b, false); await sleep(rand(380, 560));
+    reveal(el, b, b.welcome); play(b.fx[0], { list: b.danmaku, word: b.words && b.words[0] }); await sleep(rand(420, 600));
   }
   await sleep(400);
   SCREEN.rainbow(); SCREEN.stamp('欢迎入群', '—— 从现在起，你说什么都对 ——');
   await sleep(900);
   addSys('随便说点什么吧，哪怕只是「我今天喝水了」');
+  addSys('右上角魔法棒是特效库，可以挨个试');
   state.busy = false; sendBtn.disabled = false;
 }
 
