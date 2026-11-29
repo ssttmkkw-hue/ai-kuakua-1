@@ -68,10 +68,10 @@ function readBody(req, max = 8 * 1024) {
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 
-async function praise(bot, text, context, name, level, replyTo, closing, mega) {
+async function praise(bot, text, context, name, level, replyTo, closing, mega, angle) {
   const { body, cap } = closing
     ? buildClosingRequest({ bot, text, name, history: closing.history, replies: closing.replies })   // 难过时的认真总结
-    : buildPraiseRequest({ bot, text, context, name, level, replyTo, mega });
+    : buildPraiseRequest({ bot, text, context, name, level, replyTo, mega, angle });
   const group = GROUP_OF[bot] || 1, api = GROUP_API[group];
   try {
     return { ...(await callApi(api, body, NAMES[bot], cap)), group };
@@ -162,12 +162,13 @@ const server = http.createServer(async (req, res) => {
     } : null;
     const level = Number.isFinite(+data.level) ? Math.max(0, Math.min(10, Math.round(+data.level))) : 7;
     const mega = data.mega === true;
+    const angle = Number.isInteger(data.angle) && data.angle >= 0 && data.angle < 20 ? data.angle : -1;
     const context = (Array.isArray(data.context) ? data.context : []).slice(mega ? -5 : -3).map(c => clip(c, 60)).filter(Boolean);
     if (!PERSONAS[bot] || !text) return send(res, 400, { error: 'bad request' });
     const t0 = Date.now();
     try {
-      const out = await praise(bot, text, context, name, level, replyTo, closing, mega);
-      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''}${closing ? '（认真总结）' : ''}${mega ? '（全员爆夸）' : ''} L${level} G${out.group} ${Date.now() - t0}ms ${out.model}`);
+      const out = await praise(bot, text, context, name, level, replyTo, closing, mega, angle);
+      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''}${closing ? '（认真总结）' : ''}${mega ? '（全员爆夸）' : ''}${angle >= 0 ? ' A' + angle : ''} L${level} G${out.group} ${Date.now() - t0}ms ${out.model}`);
       return send(res, 200, out);
     } catch (e) {
       console.warn(`[praise] ${bot} failed after ${Date.now() - t0}ms: ${e.message}`);

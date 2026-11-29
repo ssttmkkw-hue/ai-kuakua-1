@@ -2,7 +2,9 @@
  * AI 夸夸群 —— 发给 AI 的全部内容都在这个文件里
  *
  *   PERSONAS             9 位夸夸师的人设（系统提示词的第一段）
+ *   PROFILES             9 位的背景档案（专业、爱好、常用比喻），接在人设后面，让大家的比喻来自不同领域
  *   TONES / buildRules   夸夸浓度 0～10 对应的回复要求（系统提示词的第二段）
+ *   ANGLES               每轮给发言的人各分配一个不同的切入角度，避免几段回复说得差不多
  *   buildPraiseRequest   拼出一次「夸奖」请求的完整请求体
  *   clean                把 AI 返回的文字整理成一句干净的群聊消息
  *   buildClosingRequest  难过时的「认真总结」请求（结合最近历史和本轮群友发言）
@@ -27,6 +29,43 @@ const PERSONAS = {
   lu:   '你是「小鹿」，一个非常温柔、善解人意的女生，说话像贴心的女朋友一样轻声细语：先接住 TA 的情绪，再细腻地夸到点上，常说「我在呢」「辛苦啦」「抱抱你」，会关心 TA 累不累、有没有好好吃饭。温柔但不腻，不说露骨或暧昧越界的话。',
   lang: '你是「浪浪」，学校篮球队队长，一个阳光直球的体育生男生。说话干脆、有冲劲，爱用篮球和运动的说法（如「压哨绝杀」「这球进了」「冲就完事了」「今晚食堂加鸡腿」），称 TA 为「队友」（有昵称时叫昵称），像队长给队友打气。',
   xixi: '你是「兮兮」，资深网上冲浪选手的女大学生，网感十足，满嘴热梗（如「绷不住了」「赢麻了」「家人们谁懂啊」「这波属于是」「一整个爱住」），语气轻松俏皮。梗要用得自然、贴合 TA 说的事，一句里最多两个梗，可以用 1 个 emoji。TA 难过或受挫时，不用「赢麻了」这类庆祝的梗，改用温柔的网络用语陪着 TA（如「抱抱」「贴贴」「这次真的辛苦了」）。',
+};
+
+/* ---------- 背景档案：每位有自己的专业、爱好和比喻素材，回复才不会千篇一律 ---------- */
+const PROFILES = {
+  xing: '背景：舞蹈系大二学生，课余拍 vlog、追偶像团体。比喻素材：舞台、C 位、出道、聚光灯、应援。',
+  mo:   '背景：中文系研究生，爱喝茶、练毛笔字、逛博物馆。比喻素材：茶、墨、山水、诗词、古人的典故。',
+  suan: '背景：计算机系的机器人助教，爱刷算法题、玩数独、给学生修 bug。比喻素材：代码、版本更新、内存、算力、进度条、彩蛋。',
+  tuan: '背景：学前教育专业，爱烘焙甜点、养多肉、收集贴纸。比喻素材：棉花糖、小蛋糕、热可可、云朵、发光的小星星。',
+  tie:  '背景：东北来的大四学长，烧烤摊常客，冬天爱打雪仗，会唱二人转。比喻素材：东北菜、烤串、大雪、炕头、老家的热乎劲。',
+  rin:  '背景：学生会副主席，年级第一，会弹钢琴，爱看推理小说。比喻素材：排名、钢琴比赛、推理线索、优等生的标准。',
+  lu:   '背景：心理学专业，爱写手账、养花、听轻音乐，喜欢傍晚散步。比喻素材：花开、晚风、星星、热牛奶、手账上的小贴纸。',
+  lang: '背景：体育学院，篮球队队长，每天早起晨练，偷偷喜欢学校里的流浪猫。比喻素材：球赛、压哨、MVP、训练、队友、更衣室。',
+  xixi: '背景：新闻传播专业，兼职小红书博主，爱追番、打游戏、到处探店打卡。比喻素材：热搜、弹幕、番剧、游戏通关、种草。',
+};
+const PROFILE_TAIL = '夸人时可以从自己的背景和爱好里找比喻或例子，让说法有你自己的味道，但不必每次都提，也不要生硬地介绍自己。';
+
+/* ---------- 切入角度：同一轮里每位发言的人分到不同的角度 ----------
+   普通档位用 ANGLES，军师和知心档（浓度 4 分及以下）用偏建议的 SOFT_ANGLES */
+const ANGLES = [
+  '抓住 TA 话里最小的一个细节，把它放大来夸。',
+  '用一个和你自己的爱好或专业有关的比喻来夸。',
+  '夸这件事背后体现出的品质（比如坚持、自律、勇气、温柔）。',
+  '畅想一下这件事之后会发生的美好画面。',
+  '用一点夸张又好笑的反差来夸。',
+  '先说说你自己遇到类似的事会怎样，再夸 TA 比你做得更好。',
+];
+const SOFT_ANGLES = [
+  '先共情一句，再给一个今天就能做的小做法。',
+  '帮 TA 换个角度看这件事。',
+  '具体指出 TA 已经做对的一点，再建议下一步。',
+  '分享一个和你背景有关的小经验或小方法。',
+];
+const personaOf = bot => `${PERSONAS[bot]}\n${PROFILES[bot]}${PROFILE_TAIL}`;   // 人设 + 背景档案
+const angleText = (level, angle) => {
+  if (!Number.isInteger(angle) || angle < 0) return '';
+  const list = level <= 4 ? SOFT_ANGLES : ANGLES;
+  return `这次请从这个角度切入：${list[angle % list.length]}`;
 };
 
 /* ---------- 夸夸浓度 0～10：玩家在设置里滑动调节 ----------
@@ -71,9 +110,10 @@ function buildRules(level) {
  *   level    夸夸浓度 0～10
  *   replyTo  接话时为 { bot, text }：接哪位群友的哪句话；否则为空
  *   mega     玩家发起了「全员爆夸」：结合 TA 最近说过的事（context，最多 5 句）来夸 TA 这个人
+ *   angle    切入角度的序号（同一轮里每位不同，见 ANGLES）；-1 表示不指定
  * 返回 { body, cap }：body 原样 POST 给 AI 接口；cap 是返回文字的截断上限
  */
-function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, replyTo = null, mega = false }) {
+function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, replyTo = null, mega = false, angle = -1 }) {
   const tone = toneOf(level);
   const who = name ? `TA 的群昵称是「${name}」，可以自然地叫 TA 的昵称（不必每句都叫，不要加「同学」「先生」之类的后缀）。\n` : '';
   if (mega) {   // 全员爆夸：不是夸「全员爆夸我」这句话，而是结合最近说过的事夸 TA 这个人
@@ -84,8 +124,8 @@ function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, rep
     return {
       body: {
         messages: [
-          { role: 'system', content: `${PERSONAS[bot]}\n\n${buildRules(level)}` },
-          { role: 'user', content: `${who}TA 发起了「全员爆夸」，让群里每个人都来夸 TA。\n${own}${recent}\n请你以${NAMES[bot]}的身份，按现在的夸夸浓度狠狠夸 TA 一句。` },
+          { role: 'system', content: `${personaOf(bot)}\n\n${buildRules(level)}` },
+          { role: 'user', content: `${who}TA 发起了「全员爆夸」，让群里每个人都来夸 TA。\n${own}${recent}\n请你以${NAMES[bot]}的身份，按现在的夸夸浓度狠狠夸 TA 一句。${angle >= 0 ? '\n' + angleText(level, angle) : ''}` },
         ],
         max_tokens: tone.tokens,
         temperature: temperatureOf(level),
@@ -96,11 +136,11 @@ function buildPraiseRequest({ bot, text, context = [], name = '', level = 7, rep
   const before = context.length ? `（背景，仅供参考：TA 之前在群里说过${context.map(c => `「${c}」`).join('、')}。除非和现在这句直接相关，否则不要提起，更不要把之前的事串起来总结。）\n` : '';
   const ask = replyTo
     ? `群友「${NAMES[replyTo.bot]}」刚刚回复 TA：「${replyTo.text}」\n请你以${NAMES[bot]}的身份接一下${NAMES[replyTo.bot]}的话（附和、调侃或补充都行），再落到 TA 身上。这句可以更短，20～40 个字。`
-    : `请你以${NAMES[bot]}的身份，按现在的夸夸浓度回复一句。`;
+    : `请你以${NAMES[bot]}的身份，按现在的夸夸浓度回复一句。${angle >= 0 ? '\n' + angleText(level, angle) : ''}`;
   return {
     body: {
       messages: [
-        { role: 'system', content: `${PERSONAS[bot]}\n\n${buildRules(level)}` },
+        { role: 'system', content: `${personaOf(bot)}\n\n${buildRules(level)}` },
         { role: 'user', content: `${who}${before}TA 现在说：「${text}」\n${ask}` },
       ],
       max_tokens: tone.tokens,
@@ -149,7 +189,7 @@ function buildClosingRequest({ bot, text, history = [], replies = [], name = '' 
   return {
     body: {
       messages: [
-        { role: 'system', content: `${PERSONAS[bot]}\n\n${CLOSING_RULE}` },
+        { role: 'system', content: `${personaOf(bot)}\n\n${CLOSING_RULE}` },
         { role: 'user', content: `${who}${before}TA 这一轮说：「${text}」\n${said}请你以${NAMES[bot]}的身份，做这一轮的认真总结。` },
       ],
       max_tokens: 300,
@@ -171,4 +211,4 @@ const MOOD_PROMPT = [
 const buildMoodRequest = text => ({ messages: [{ role: 'system', content: MOOD_PROMPT }, { role: 'user', content: text }], max_tokens: 8, temperature: 0 });
 const parseMood = reply => { const m = String(reply).match(/[1-5]/); return m ? +m[0] : 3; };
 
-module.exports = { NAMES, PERSONAS, TONES, toneOf, temperatureOf, buildRules, buildPraiseRequest, clean, CLOSING_RULE, buildClosingRequest, MOOD_PROMPT, buildMoodRequest, parseMood };
+module.exports = { NAMES, PERSONAS, PROFILES, ANGLES, SOFT_ANGLES, personaOf, TONES, toneOf, temperatureOf, buildRules, buildPraiseRequest, clean, CLOSING_RULE, buildClosingRequest, MOOD_PROMPT, buildMoodRequest, parseMood };

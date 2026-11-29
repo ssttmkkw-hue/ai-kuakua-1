@@ -177,9 +177,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   background:linear-gradient(to top,rgba(14,5,30,.94),rgba(14,5,30,.6));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-top:1px solid var(--line)}
 .chips{display:flex;gap:6px;padding-bottom:9px;overflow:hidden}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;white-space:nowrap;font-size:12.5px;padding:6px 11px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
+.chip{flex:1 1 auto;text-align:center;white-space:nowrap;font-size:12.5px;padding:6px 8px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:transform .15s,background .2s}
 .chip:active{transform:scale(.94)}
-.chip.mega{padding:6px 12px;color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
+.chip.mega{flex:0 0 auto;padding:6px 10px;color:#2b1200;font-weight:600;border:0;background:linear-gradient(90deg,#fff1a8,#ffd36e,#ff9cc4,#b9a2ff,#fff1a8);background-size:200% 100%;animation:shine 3s linear infinite}
 .input-row{display:flex;align-items:center;gap:8px}
 .mega-btn{position:relative;width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line)}
 .mega-btn svg{width:22px;height:22px;position:relative;z-index:1}
@@ -398,9 +398,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <footer class="composer">
     <div class="chips" id="chips">
       <button class="chip mega" type="button" data-mega="1" data-text="全员爆夸我！">全员爆夸我！</button>
-      <button class="chip" type="button" data-text="今天按时起床了">今天按时起床了</button>
-      <button class="chip" type="button" data-text="加班十点才下班">加班十点才下班</button>
-      <button class="chip" type="button" data-text="考试终于过了">考试终于过了</button>
+      <button class="chip" type="button" data-text="今天叠了被子">叠了被子</button>
+      <button class="chip" type="button" data-text="今天背了单词">背了单词</button>
+      <button class="chip" type="button" data-text="今天被夸好看了">被夸好看</button>
     </div>
     <form class="input-row" id="form" autocomplete="off">
       <button class="mega-btn" id="megaBtn" type="button" aria-pressed="false" aria-label="超级夸夸模式">
@@ -1369,10 +1369,10 @@ function botFx(bot, mega, mood) {
 const API = { on: false };
 fetch('/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { API.on = !!(d && d.api); }).catch(() => {});
 const MEGA_RE = /全员爆夸/;
-async function apiReply(bot, text, context, replyTo, closing, mega) {
+async function apiReply(bot, text, context, replyTo, closing, mega, angle) {
   const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 18000);
   try {
-    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v, replyTo, closing, mega: !!mega }), signal: ctrl.signal });
+    const r = await fetch('/api/praise', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bot: bot.id, text, context, name: NICK.v, level: PRAISE.v, replyTo, closing, mega: !!mega, angle }), signal: ctrl.signal });
     if (!r.ok) return null;
     const d = await r.json();
     return d && typeof d.reply === 'string' && d.reply.trim() ? esc(d.reply.trim()) : null;
@@ -1438,8 +1438,8 @@ const HYPE = {
 const fallbackDeck = {};
 const fallback = cat => { const pool = (PRAISE.v <= 4 ? CALM : HYPE)[cat], k = (PRAISE.v <= 4 ? 'c' : 'h') + cat; if (!fallbackDeck[k] || !fallbackDeck[k].length) fallbackDeck[k] = shuffle(pool); return fallbackDeck[k].pop(); };
 /* 获取回复：走真 AI，失败退回兜底话。返回可含 **高亮** 的安全文本 */
-async function getReply(bot, text, cat, context, replyTo, closing, mega) {
-  if (API.on) { const r = await apiReply(bot, text, context, replyTo, closing, mega); if (r) return r; }
+async function getReply(bot, text, cat, context, replyTo, closing, mega, angle) {
+  if (API.on) { const r = await apiReply(bot, text, context, replyTo, closing, mega, angle); if (r) return r; }
   if (closing) { await sleep(rand(400, 800)); return withName(pick(CALM.sad)); }
   await sleep(rand(400, 800));
   return withName(fallback(cat));
@@ -3501,7 +3501,8 @@ async function onSend(raw, mega = state.mega) {
   const n = mega ? pool.length : Math.min(pool.length, PRAISE.v <= 2 ? (Math.random() < .5 ? 3 : 4) : (Math.random() < .5 ? 4 : 5));
   const speakers = shuffle(pool).slice(0, n);
   const live = new Set();
-  for (const bot of speakers) { const w = getReply(bot, text, cat, context, null, null, mega).then(r => ({ w, bot, r })); live.add(w); }
+  const angles = shuffle([0, 1, 2, 3, 4, 5]);   // 每位分到不同的切入角度，几段回复才不会说得差不多
+  speakers.forEach((bot, i) => { const w = getReply(bot, text, cat, context, null, null, mega, angles[i % angles.length]).then(r => ({ w, bot, r })); live.add(w); });
 
   let combo = 0;
   const said = [];   // 本轮发言，用于接话
