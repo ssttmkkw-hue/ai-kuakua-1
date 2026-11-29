@@ -20,14 +20,14 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { NAMES, PERSONAS, buildPraiseRequest, clean, buildMoodRequest, parseMood } = require('./prompts');   // 发给 AI 的全部内容
+const { NAMES, PERSONAS, buildPraiseRequest, buildClosingRequest, clean, buildMoodRequest, parseMood } = require('./prompts');   // 发给 AI 的全部内容
 
 const PORT = Number(process.env.PORT) || 3000;
 const env = k => (process.env[k] || '').trim();
 const DEFAULT_API = { url: env('PRAISE_API_URL'), token: env('PRAISE_API_TOKEN'), model: env('PRAISE_API_MODEL') };
 
 /* 分组：两组风格互相错开，这样每轮抽到的人大概率来自不同模型 */
-const GROUP_OF = { xing: 1, mo: 1, rin: 1, suan: 1, po: 1, tuan: 2, tie: 2, bo: 2, miao: 2 };
+const GROUP_OF = { xing: 1, mo: 1, rin: 1, suan: 1, xixi: 1, tuan: 2, tie: 2, lu: 2, lang: 2 };
 function apiFor(g) {
   const url = env(`PRAISE_API_URL_${g}`), token = env(`PRAISE_API_TOKEN_${g}`), model = env(`PRAISE_API_MODEL_${g}`);
   if (url) return { url, token, model };                       // 这组有自己的地址：只用这组的令牌和模型
@@ -68,8 +68,10 @@ function readBody(req, max = 8 * 1024) {
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 
-async function praise(bot, text, context, name, level, replyTo) {
-  const { body, cap } = buildPraiseRequest({ bot, text, context, name, level, replyTo });
+async function praise(bot, text, context, name, level, replyTo, closing) {
+  const { body, cap } = closing
+    ? buildClosingRequest({ bot, text, name, history: closing.history, replies: closing.replies })   // 难过时的认真总结
+    : buildPraiseRequest({ bot, text, context, name, level, replyTo });
   const group = GROUP_OF[bot] || 1, api = GROUP_API[group];
   try {
     return { ...(await callApi(api, body, NAMES[bot], cap)), group };
@@ -149,13 +151,18 @@ const server = http.createServer(async (req, res) => {
     const name = clip(data.name, 10).replace(/[「」"'<>\\]/g, '');
     const rt = data.replyTo && typeof data.replyTo === 'object' ? data.replyTo : null;
     const replyTo = rt && PERSONAS[String(rt.bot)] && String(rt.bot) !== bot ? { bot: String(rt.bot), text: clip(String(rt.text || '').replace(/\*\*/g, ''), 90) } : null;
+    const cl = data.closing && typeof data.closing === 'object' ? data.closing : null;
+    const closing = cl ? {
+      history: (Array.isArray(cl.history) ? cl.history : []).slice(-6).map(c => clip(c, 60)).filter(Boolean),
+      replies: (Array.isArray(cl.replies) ? cl.replies : []).slice(0, 9).filter(r => r && PERSONAS[String(r.bot)]).map(r => ({ bot: String(r.bot), text: clip(String(r.text || '').replace(/\*\*/g, ''), 90) })),
+    } : null;
     const level = Number.isFinite(+data.level) ? Math.max(0, Math.min(10, Math.round(+data.level))) : 7;
     const context = (Array.isArray(data.context) ? data.context : []).slice(-3).map(c => clip(c, 60)).filter(Boolean);
     if (!PERSONAS[bot] || !text) return send(res, 400, { error: 'bad request' });
     const t0 = Date.now();
     try {
-      const out = await praise(bot, text, context, name, level, replyTo);
-      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''} L${level} G${out.group} ${Date.now() - t0}ms ${out.model}`);
+      const out = await praise(bot, text, context, name, level, replyTo, closing);
+      console.log(`[praise] ${bot}${replyTo ? '→' + replyTo.bot : ''}${closing ? '（认真总结）' : ''} L${level} G${out.group} ${Date.now() - t0}ms ${out.model}`);
       return send(res, 200, out);
     } catch (e) {
       console.warn(`[praise] ${bot} failed after ${Date.now() - t0}ms: ${e.message}`);
