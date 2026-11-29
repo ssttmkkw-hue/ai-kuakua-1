@@ -1397,7 +1397,7 @@ const ROSTER_MIN = 4;
 const ROSTER = { on: new Set((store.get('roster', null) || BOTS.map(b => b.id)).filter(id => BOTS.some(b => b.id === id))) };
 if (ROSTER.on.size < ROSTER_MIN) ROSTER.on = new Set(BOTS.map(b => b.id));
 const activeBots = () => BOTS.filter(b => ROSTER.on.has(b.id));
-const statusText = () => `${activeBots().length} 位 AI 夸夸师在线 · ${toneOf().name}模式 ${PRAISE.v} 分`;
+const statusText = () => `${activeBots().length} 位 AI 夸夸师在线 · ${toneOf().name}模式`;   // 手机上空间有限，分数只在设置里显示
 /* 浓度低时用的冷静兜底（真 AI 请求失败时） */
 const CALM = {
   sad:   ['听起来今天真的不容易。先让自己歇一歇，吃点东西、早点睡，**明天再想下一步**也来得及。', '难受的时候先别逼自己。可以把最烦的那件事写下来，**拆成一小步**，今天只做第一步就好。', '情绪低的时候，判断也容易偏悲观。今晚先休息，**明早再看会清楚很多**。', '你已经在努力面对了。找一个信得过的人聊聊，**说出来会轻松一些**。'],
